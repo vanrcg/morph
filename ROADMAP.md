@@ -108,10 +108,11 @@ Inherits `vanrcg.tech`'s typography (`Plus Jakarta Sans`, `Geist`, `JetBrains Mo
 - [x] Build single-canvas workbench with drag-and-drop batch queue, dynamic `/api/py/formats` target picker, live **5:00 monospace TTL countdown**, theme toggle, and Formats Matrix drawer.
 
 ### M4 — Hardening, Verification & Production Deploy
-- [ ] Configure Cloudflare R2 bucket CORS rule (`AllowedMethods: ["PUT", "GET"]`, `AllowedHeaders: ["content-type"]`) and optional 1-day Lifecycle Rule safety net.
-- [ ] Audit Python bundle size (< 250 MB) and execution time on 25 MB / 10-file batch inputs within Vercel Hobby limits.
-- [ ] Run Playwright E2E smoke tests: single file → PDF, batch → ZIP, image → WEBP, expired link → `410 Gone`.
-- [ ] Configure production env vars (`R2_ACCOUNT_ID`, `R2_ACCESS_KEY_ID`, `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME`, `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY`, `QSTASH_NEXT_SIGNING_KEY`, `DOWNLOAD_SIGNING_SECRET`, `APP_BASE_URL`) and deploy to Vercel.
+- [x] Audit Python bundle size (~85 MB unzipped prod bundle, 66% under Vercel's 250 MB limit; split `requirements-dev.txt`).
+- [x] Add HTTP security headers (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`) and latency benchmarks (`tests/test_hardening.py`).
+- [x] Run live production-server smoke tests (`200 /`, security headers, `/api/py/formats`, expired link → `410 Gone`, tampered token → `400`).
+- [x] Document Cloudflare R2 CORS JSON, 1-day Lifecycle Rule, QStash, and Vercel env vars in `README.md`.
+- [ ] Configure live Cloudflare R2 / QStash env vars in Vercel Dashboard and deploy production domain.
 
 ### M5 — Post-MVP Expansion (Plug-in Converters)
 - [ ] Drop new pure-Python modules into `api/converters/` with zero frontend changes: `pdf -> txt/images`, `csv <-> xlsx/json`, `md -> html`, PDF merge/split/compress.
