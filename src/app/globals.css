@@ -6,7 +6,8 @@
   --bg-canvas: #fafaf9;
   --surface-tile: #ffffff;
   --surface-box: #f5f5f4;
-  --surface-box-hover: #e7e5e4;
+  --surface-box-hover: #ecebe8;
+  --surface-recessed: #f0efec;
   --text-primary: #1c1917;
   --text-secondary: #44403c;
   --text-muted: #78716c;
@@ -15,10 +16,11 @@
   --border-strong: #1c1917;
   --accent: #d97706;
   --accent-soft: #fef3c7;
-  --accent-border: #f59e0b66;
+  --accent-border: #d9770655;
   --danger: #dc2626;
   --danger-soft: #fef2f2;
-  --dot-base: #1c191724;
+  --dot-base: #1c191722;
+  --dot-active: #d9770670;
   --selection-bg: #1c1917;
   --selection-text: #fafaf9;
   --ease-blueprint: cubic-bezier(0.16, 1, 0.3, 1);
@@ -28,21 +30,23 @@
   color-scheme: dark;
   --bg-primary: #0c0a09;
   --bg-canvas: #0c0a09;
-  --surface-tile: #141210;
-  --surface-box: #1c1917;
-  --surface-box-hover: #292524;
+  --surface-tile: #131110;
+  --surface-box: #1a1816;
+  --surface-box-hover: #24211e;
+  --surface-recessed: #0f0d0c;
   --text-primary: #fafaf9;
   --text-secondary: #d6d3d1;
-  --text-muted: #a8a29e;
-  --border-grid: #292524;
-  --border-ink: #44403c;
+  --text-muted: #9c958e;
+  --border-grid: #262320;
+  --border-ink: #3f3a36;
   --border-strong: #fafaf9;
   --accent: #f59e0b;
-  --accent-soft: #451a0366;
+  --accent-soft: #451a0355;
   --accent-border: #f59e0b55;
   --danger: #f87171;
   --danger-soft: #450a0a66;
-  --dot-base: #fafaf91c;
+  --dot-base: #fafaf91a;
+  --dot-active: #f59e0b66;
   --selection-bg: #fafaf9;
   --selection-text: #0c0a09;
 }
@@ -54,8 +58,6 @@
 
 body {
   background-color: var(--bg-canvas);
-  background-image: radial-gradient(var(--dot-base) 1px, transparent 1px);
-  background-size: 20px 20px;
   color: var(--text-primary);
   font-family: var(--font-sans), system-ui, sans-serif;
   transition:
@@ -73,4 +75,24 @@ body {
 
 .ease-blueprint {
   transition-timing-function: var(--ease-blueprint);
+}
+
+.dot-grid-base {
+  background-image: radial-gradient(var(--dot-base) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+.dot-grid-active {
+  background-image: radial-gradient(var(--dot-active) 1.25px, transparent 1.25px);
+  background-size: 20px 20px;
+  mask-image: radial-gradient(
+    260px circle at var(--mx, -999px) var(--my, -999px),
+    black 0%,
+    transparent 75%
+  );
+  -webkit-mask-image: radial-gradient(
+    260px circle at var(--mx, -999px) var(--my, -999px),
+    black 0%,
+    transparent 75%
+  );
 }

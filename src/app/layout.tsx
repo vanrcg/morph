@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Geist, JetBrains_Mono, Plus_Jakarta_Sans } from "next/font/google";
+
+import { MotionProvider } from "@/components/motion-provider";
 import "./globals.css";
 
 const plusJakartaSans = Plus_Jakarta_Sans({
@@ -26,7 +28,7 @@ const jetbrainsMono = JetBrains_Mono({
 export const metadata: Metadata = {
   title: "mOrph — modular file conversion",
   description:
-    "Modular file-to-file conversion workbench with 5-minute ephemeral links.",
+    "Precision file-to-file conversion instrument with 5-minute ephemeral retention.",
 };
 
 export default function RootLayout({
@@ -41,7 +43,9 @@ export default function RootLayout({
       suppressHydrationWarning
       className={`${plusJakartaSans.variable} ${geist.variable} ${jetbrainsMono.variable}`}
     >
-      <body className="min-h-screen antialiased">{children}</body>
+      <body className="min-h-screen antialiased">
+        <MotionProvider>{children}</MotionProvider>
+      </body>
     </html>
   );
 }

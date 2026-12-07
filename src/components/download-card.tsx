@@ -1,5 +1,6 @@
 "use client";
 
+import { m } from "motion/react";
 import { useEffect, useState } from "react";
 
 import { CheckIcon, CopyIcon, DownloadIcon } from "@/components/icons";
@@ -50,11 +51,17 @@ export function DownloadCard({ result, onReset }: DownloadCardProps) {
   };
 
   return (
-    <section className="mt-6 border border-[var(--accent-border)] bg-[var(--surface-box)] p-5">
+    <m.section
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0, y: 6 }}
+      transition={{ type: "spring", stiffness: 360, damping: 30 }}
+      className="mt-6 border border-[var(--accent-border)] bg-[var(--surface-recessed)] p-5"
+    >
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <p className="font-mono-tech text-[10px] uppercase tracking-widest text-[var(--accent)]">
-            {isExpired ? "EXPIRED · PURGED" : "READY · SOURCE DELETED"}
+          <p className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[var(--accent)]">
+            {isExpired ? "03 / Expired · Purged" : "03 / Ready · Source Purged"}
           </p>
           <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">
             {result.filename}
@@ -74,22 +81,25 @@ export function DownloadCard({ result, onReset }: DownloadCardProps) {
         </div>
       </div>
 
-      <div className="mt-3 h-1 w-full bg-[var(--border-grid)]">
-        <div
-          className="h-full bg-[var(--accent)] transition-all duration-1000 ease-linear"
-          style={{ width: `${ttlPercent}%` }}
+      <div className="mt-3 h-[2px] w-full overflow-hidden bg-[var(--border-grid)]">
+        <m.div
+          className="h-full bg-[var(--accent)]"
+          initial={{ width: "100%" }}
+          animate={{ width: `${ttlPercent}%` }}
+          transition={{ duration: 0.9, ease: "linear" }}
         />
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center gap-2.5">
-        <a
+      <div className="mt-4 flex flex-wrap items-center gap-3">
+        <m.a
+          whileTap={isExpired ? undefined : { scale: 0.985 }}
           href={isExpired ? undefined : result.downloadUrl}
           download={result.filename}
           aria-disabled={isExpired}
           onClick={(e) => {
             if (isExpired) e.preventDefault();
           }}
-          className={`font-mono-tech inline-flex items-center gap-2 border px-4 py-2 text-xs font-medium uppercase tracking-wider ${
+          className={`font-mono-tech inline-flex items-center gap-2 border px-4 py-2 text-xs font-medium uppercase tracking-wider transition-opacity ${
             isExpired
               ? "pointer-events-none border-[var(--border-grid)] bg-[var(--surface-tile)] text-[var(--text-muted)]"
               : "border-[var(--accent)] bg-[var(--accent)] text-[#0c0a09] hover:opacity-90"
@@ -97,13 +107,13 @@ export function DownloadCard({ result, onReset }: DownloadCardProps) {
         >
           <DownloadIcon className="h-3.5 w-3.5" />
           <span>{isExpired ? "Link Expired" : "Download"}</span>
-        </a>
+        </m.a>
 
         <button
           type="button"
           disabled={isExpired}
           onClick={copyDownloadLink}
-          className="font-mono-tech inline-flex items-center gap-1.5 border border-[var(--border-ink)] bg-[var(--surface-tile)] px-3 py-2 text-xs text-[var(--text-secondary)] hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
+          className="font-mono-tech inline-flex items-center gap-1.5 border border-[var(--border-ink)] bg-[var(--surface-tile)] px-3 py-2 text-xs text-[var(--text-secondary)] transition-colors hover:text-[var(--text-primary)] disabled:cursor-not-allowed disabled:opacity-40"
         >
           {copied ? (
             <>
@@ -121,11 +131,11 @@ export function DownloadCard({ result, onReset }: DownloadCardProps) {
         <button
           type="button"
           onClick={onReset}
-          className="font-mono-tech ml-auto text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+          className="font-mono-tech ml-auto text-xs text-[var(--text-muted)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline"
         >
           New job
         </button>
       </div>
-    </section>
+    </m.section>
   );
 }
