@@ -15,7 +15,12 @@
   --border-strong: #1c1917;
   --accent: #d97706;
   --accent-soft: #fef3c7;
+  --accent-border: #f59e0b66;
+  --danger: #dc2626;
+  --danger-soft: #fef2f2;
   --dot-base: #1c191724;
+  --selection-bg: #1c1917;
+  --selection-text: #fafaf9;
   --ease-blueprint: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
@@ -33,8 +38,18 @@
   --border-ink: #44403c;
   --border-strong: #fafaf9;
   --accent: #f59e0b;
-  --accent-soft: #451a03;
+  --accent-soft: #451a0366;
+  --accent-border: #f59e0b55;
+  --danger: #f87171;
+  --danger-soft: #450a0a66;
   --dot-base: #fafaf91c;
+  --selection-bg: #fafaf9;
+  --selection-text: #0c0a09;
+}
+
+::selection {
+  background-color: var(--selection-bg);
+  color: var(--selection-text);
 }
 
 body {
@@ -43,4 +58,19 @@ body {
   background-size: 20px 20px;
   color: var(--text-primary);
   font-family: var(--font-sans), system-ui, sans-serif;
+  transition:
+    background-color 240ms var(--ease-blueprint),
+    color 240ms var(--ease-blueprint);
+}
+
+.font-heading {
+  font-family: var(--font-heading), system-ui, sans-serif;
+}
+
+.font-mono-tech {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+.ease-blueprint {
+  transition-timing-function: var(--ease-blueprint);
 }
