@@ -1,0 +1,23 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Next.js
+.next/
+out/
+next-env.d.ts
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Env & Vercel
+.env
+.env*.local
+.vercel/
+
+# OS / Editors
+.DS_Store
+Thumbs.db
