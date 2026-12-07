@@ -13,6 +13,8 @@
     "test:py": ".venv\\Scripts\\python -m pytest"
   },
   "dependencies": {
+    "@upstash/qstash": "^2.13.0",
+    "@vercel/blob": "^2.9.0",
     "next": "^15.3.0",
     "react": "^19.1.0",
     "react-dom": "^19.1.0"
