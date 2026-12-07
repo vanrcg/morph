@@ -1,0 +1,98 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 210" width="900" height="210" role="img" aria-label="mOrph 5-minute file lifecycle: Drop, Convert, Download, Gone">
+  <defs>
+    <pattern id="dotGrid2" width="20" height="20" patternUnits="userSpaceOnUse">
+      <circle cx="10" cy="10" r="1" fill="#fafaf9" fill-opacity="0.09" />
+    </pattern>
+    <linearGradient id="trackGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b" stop-opacity="0" />
+      <stop offset="50%" stop-color="#f59e0b" stop-opacity="1" />
+      <stop offset="100%" stop-color="#f59e0b" stop-opacity="0" />
+    </linearGradient>
+    <style>
+      .bg { fill: #131110; }
+      .frame { fill: none; stroke: #292524; stroke-width: 1; }
+      .cross { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; fill: #57534e; }
+      .header { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 10px; letter-spacing: 2.5px; fill: #9c958e; text-transform: uppercase; }
+      .step-num { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 11px; letter-spacing: 1.5px; fill: #f59e0b; }
+      .step-title { font-family: "Plus Jakarta Sans", "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 15px; font-weight: 400; fill: #fafaf9; }
+      .step-desc { font-family: "Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; font-size: 12px; fill: #9c958e; }
+      .node-box { fill: #1a1816; stroke: #3f3a36; stroke-width: 1; }
+      .node-dot { fill: #f59e0b; }
+      .signal { animation: travel 5.2s linear infinite; }
+      .pulse-1 { animation: nodePulse 5.2s ease-in-out infinite 0s; }
+      .pulse-2 { animation: nodePulse 5.2s ease-in-out infinite 1.3s; }
+      .pulse-3 { animation: nodePulse 5.2s ease-in-out infinite 2.6s; }
+      .pulse-4 { animation: nodePulse 5.2s ease-in-out infinite 3.9s; }
+      @keyframes travel {
+        0% { transform: translateX(0px); opacity: 0; }
+        8% { opacity: 1; }
+        92% { opacity: 1; }
+        100% { transform: translateX(650px); opacity: 0; }
+      }
+      @keyframes nodePulse {
+        0%, 22%, 100% { stroke: #3f3a36; }
+        10% { stroke: #f59e0b; }
+      }
+    </style>
+  </defs>
+
+  <!-- Canvas -->
+  <rect class="bg" x="0" y="0" width="900" height="210" rx="2" />
+  <rect x="0" y="0" width="900" height="210" fill="url(#dotGrid2)" />
+  <rect class="frame" x="16" y="16" width="868" height="178" />
+  <text class="cross" x="12" y="21">+</text>
+  <text class="cross" x="880" y="21">+</text>
+  <text class="cross" x="12" y="198">+</text>
+  <text class="cross" x="880" y="198">+</text>
+
+  <text class="header" x="44" y="46">5-MINUTE FILE LIFECYCLE</text>
+  <text class="header" x="856" y="46" text-anchor="end">ZERO RETENTION</text>
+
+  <!-- Connecting Hairline Rail -->
+  <line x1="125" y1="96" x2="775" y2="96" stroke="#292524" stroke-width="1.5" />
+  <clipPath id="railClip">
+    <rect x="125" y="94" width="650" height="4" />
+  </clipPath>
+  <g clip-path="url(#railClip)">
+    <rect class="signal" x="60" y="95" width="90" height="2" fill="url(#trackGlow)" />
+  </g>
+
+  <!-- Step 1: Drop -->
+  <g transform="translate(44, 72)">
+    <rect class="node-box pulse-1" x="0" y="0" width="162" height="48" />
+    <circle class="node-dot" cx="16" cy="24" r="3" />
+    <text class="step-num" x="30" y="21">01</text>
+    <text class="step-title" x="52" y="21">Drop</text>
+    <text class="step-desc" x="30" y="38">Up to 10 files at once</text>
+  </g>
+
+  <!-- Step 2: Convert -->
+  <g transform="translate(260, 72)">
+    <rect class="node-box pulse-2" x="0" y="0" width="162" height="48" />
+    <circle class="node-dot" cx="16" cy="24" r="3" />
+    <text class="step-num" x="30" y="21">02</text>
+    <text class="step-title" x="52" y="21">Convert</text>
+    <text class="step-desc" x="30" y="38">Original deleted instantly</text>
+  </g>
+
+  <!-- Step 3: Download -->
+  <g transform="translate(476, 72)">
+    <rect class="node-box pulse-3" x="0" y="0" width="162" height="48" />
+    <circle class="node-dot" cx="16" cy="24" r="3" />
+    <text class="step-num" x="30" y="21">03</text>
+    <text class="step-title" x="52" y="21">Download</text>
+    <text class="step-desc" x="30" y="38">Private 5-minute link</text>
+  </g>
+
+  <!-- Step 4: Gone -->
+  <g transform="translate(692, 72)">
+    <rect class="node-box pulse-4" x="0" y="0" width="164" height="48" />
+    <circle class="node-dot" cx="16" cy="24" r="3" />
+    <text class="step-num" x="30" y="21">04</text>
+    <text class="step-title" x="52" y="21">Gone</text>
+    <text class="step-desc" x="30" y="38">Permanently erased</text>
+  </g>
+
+  <!-- Bottom Caption -->
+  <text class="step-desc" x="450" y="164" text-anchor="middle">No sign-up · No file history · Every link self-destructs after 05:00</text>
+</svg>

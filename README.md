@@ -1,182 +1,65 @@
-# mOrph
+<p align="center">
+  <a href="https://morph-dhxb.vercel.app">
+    <img src="./docs/assets/hero.svg" alt="mOrph — Drop files. Pick a format. Gone in 5 minutes." width="100%" />
+  </a>
+</p>
 
-**Drop files. Pick a target format. Gone in 5 minutes.**
-
-`mOrph` is a zero-auth, ephemeral file-to-file conversion workbench designed for fast, private document and image transformations—built as a warm-neutral precision instrument sibling of [vanrcg.tech](https://vanrcg.tech).
-
-- **Live App**: [morph-dhxb.vercel.app](https://morph-dhxb.vercel.app)
-- **Built by**: [vanrcg.tech](https://vanrcg.tech)
-
----
-
-## Purpose
-
-Most online file converters bury simple tasks behind ads, sign-up walls, opaque cloud retention, or 5 MB paywalls. `mOrph` exists to provide a fast, quiet, self-hostable conversion instrument with two core guarantees:
-
-1. **Zero-retention privacy by design** — no accounts, no database, no public storage buckets, and automatic file destruction.
-2. **Modular extensibility** — started around file-to-PDF conversion, architected so any new file-to-file converter can be dropped into `api/converters/` as a single Python file and automatically appear in the UI.
+<p align="center">
+  <a href="https://morph-dhxb.vercel.app"><strong>Open mOrph →</strong></a>
+</p>
 
 ---
 
-## What `mOrph` Does
+## Why `mOrph`
 
-- **Drag-and-drop single or batch conversion** — queue up to **10 files** at once (up to **25 MB per file**); single files download directly, multi-file batches package cleanly into a single `.zip`.
-- **Dynamic target selection** — the UI queries `GET /api/py/formats` at runtime and computes valid target formats across your queued files.
-- **Live conversion telemetry** — real-time `Source → mOrph → Target` pipeline indicator and a **05:00 countdown timer** for your download link.
+Converting a file shouldn't mean sitting through pop-up ads, creating an account, or wondering how long a stranger's server will keep your documents.
 
-### Supported Conversions
-
-| Category | Input Formats | Output Formats |
-| :--- | :--- | :--- |
-| **Images → PDF** | `.png`, `.jpg`, `.jpeg`, `.webp`, `.gif` | `.pdf` |
-| **Image ↔ Image** | `.png`, `.jpg`, `.jpeg`, `.webp` | `.png`, `.jpg`, `.webp` |
-| **Text & Markup → PDF** | `.md`, `.txt`, `.html` | `.pdf` |
-| **Structured Data → PDF** | `.csv`, `.json` | `.pdf` |
-| **Documents → PDF** | `.docx` | `.pdf` |
-
-### Limits & Abuse Protection
-- **Max file size**: `25 MB` per file
-- **Max batch size**: `10` files per job
-- **Rate limit**: `10` conversions / hour / IP
+`mOrph` is a fast, quiet file conversion tool built around one simple promise: **drop your files, get your converted copy, and everything vanishes automatically.**
 
 ---
 
-## Privacy & Zero-Retention Lifecycle
+## How It Works
 
-`mOrph` stores **no user accounts, no conversion history, and no database records**. Files live only long enough to be converted and downloaded:
-
-```text
-  [1] Browser Upload          [2] Convert & Purge Source         [3] 5-Min Download Window         [4] Permanent Deletion
-  ──────────────────          ──────────────────────────         ─────────────────────────         ──────────────────────
-  Direct PUT to private  ───► Python fetches & converts     ───► HMAC-signed /api/download    ───► At t+05:00:
-  Cloudflare R2 bucket        Source deleted IMMEDIATELY         Valid: 302 → 60s R2 GET           • QStash calls /api/cleanup
-  (no public URL)             in try/finally (even on error)     Expired: 410 Gone + lazy purge    • Output deleted from R2
-```
-
-### Plain-English Guarantees
-- **Private storage only**: Cloudflare R2 bucket has public access disabled; files are never exposed on a public `r2.dev` URL.
-- **Immediate source destruction**: Uploaded input files are deleted from R2 inside a `finally` block the moment conversion completes or fails.
-- **Hard 5-minute download cutoff**: Download links are signed with `HMAC-SHA256` and an expiry timestamp. After 5 minutes, `/api/download` returns `410 Gone` and triggers an immediate lazy delete if the object still exists.
-- **Guaranteed background purge**: Upstash QStash delivers a signature-verified `POST /api/cleanup` webhook at `t + 5m` to delete the output file even if you never click the link again.
-- **Orphan safety net**: An optional 1-day R2 Object Lifecycle Rule clears any abandoned uploads that never reached `/api/py/convert`.
-- **Magic-byte validation**: Every file's binary header is verified before conversion (spoofed extensions are rejected).
+1. **Drop your files** — drag and drop a single file or up to **10 files at once** (up to **25 MB** each).
+2. **Choose your output** — `mOrph` automatically shows the formats available for the files you added.
+3. **Download right away** — single files download directly; multiple files are bundled into a neat `.zip`.
 
 ---
 
-## Architecture & Modularity
+## What You Can Convert
 
-- **Frontend & Edge Routes (`src/`)**: Next.js 15 App Router, TypeScript, Tailwind CSS v4, `motion/react` (`LazyMotion`), and `aws4fetch` (~4 KB S3v4 signer).
-- **Python Converter Engine (`api/`)**: FastAPI deployed as a native Vercel Python Serverless Function (`~85 MB` unzipped prod bundle—well under Vercel's 250 MB limit) with a zero-dependency pure-Python AWS SigV4 client over `httpx` (no `boto3`).
-
-### Adding a New Converter
-
-Drop one file into `api/converters/` subclassing `BaseConverter`:
-
-```python
-from api.converters.base import BaseConverter
-
-
-class MarkdownToHtmlConverter(BaseConverter):
-    id = "md-to-html"
-    label = "Markdown to HTML"
-    category = "document"
-    source_exts = ("md",)
-    target_exts = ("html",)
-
-    def convert(self, input_bytes, source_ext, target_ext, options=None) -> bytes:
-        ...
-```
-
-`api/converters/registry.py` auto-discovers it on startup and exposes it at `GET /api/py/formats`—zero frontend edits required.
+| You Have | You Can Turn It Into |
+| :--- | :--- |
+| **Photos & Images** (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`) | **PDF** document, or switch between **PNG**, **JPG**, and **WEBP** |
+| **Notes & Web Pages** (`.md`, `.txt`, `.html`) | Clean, readable **PDF** |
+| **Spreadsheets & Data** (`.csv`, `.json`) | Formatted **PDF** tables & listings |
+| **Word Documents** (`.docx`) | **PDF** |
+| **Multiple Files at Once** (up to 10) | One ready-to-download **ZIP** archive |
 
 ---
 
-## Self-Hosting & Deployment Guide
+## Your Privacy, Built In
 
-`mOrph` runs on **Vercel Hobby (free)** + **Cloudflare R2 (10 GB free, $0 egress)** + **Upstash QStash (free tier)**.
+<p align="center">
+  <img src="./docs/assets/lifecycle.svg" alt="mOrph 5-minute file lifecycle: Drop, Convert, Download, Gone" width="100%" />
+</p>
 
-### 1. Cloudflare R2 Bucket
-1. Open **Cloudflare Dashboard → Storage & databases → R2 object storage → Create bucket**.
-   - Keep **Location**: `Automatic`, **Jurisdiction**: `Default`, and **Public access disabled**.
-2. Go to **R2 → Overview → Account Details → Manage API Tokens → Create Account API token**.
-   - Permission: **Object Read & Write**, scoped to your bucket.
-   - Copy **Access Key ID**, **Secret Access Key**, and your 32-char hex **Account ID**.
-3. Open **R2 → `<your-bucket>` → Settings → CORS Policy → Edit** and save (use your exact origin with **no trailing `/`**):
-
-```json
-[
-  {
-    "AllowedOrigins": [
-      "http://localhost:3000",
-      "https://your-domain.vercel.app"
-    ],
-    "AllowedMethods": ["GET", "PUT", "HEAD"],
-    "AllowedHeaders": ["*"],
-    "ExposeHeaders": ["ETag"],
-    "MaxAgeSeconds": 3600
-  }
-]
-```
-
-4. *(Recommended)* Under **Settings → Object Lifecycles → Add rule**, set **Expire objects** after `1` day as an orphan safety net.
-
-### 2. Upstash QStash (5-Minute Auto-Purge)
-1. Open [console.upstash.com](https://console.upstash.com) → **QStash** → select **America (US)** (`https://qstash.upstash.io`).
-2. Copy `QSTASH_TOKEN`, `QSTASH_CURRENT_SIGNING_KEY`, and `QSTASH_NEXT_SIGNING_KEY`.
-
-### 3. Deploy to Vercel
-1. Import this repository in **Vercel Dashboard → Add New → Project** (Next.js + `api/index.py` are auto-detected via `vercel.json`).
-2. Generate a 32-byte signing secret:
-   ```bash
-   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
-   ```
-3. Configure **Environment Variables** in Vercel:
-
-| Variable | Required | Description |
-| :--- | :---: | :--- |
-| `R2_ACCOUNT_ID` | Yes | 32-char hex Cloudflare Account ID |
-| `R2_ACCESS_KEY_ID` | Yes | R2 Account API Token Access Key ID |
-| `R2_SECRET_ACCESS_KEY` | Yes | R2 Account API Token Secret Access Key |
-| `R2_BUCKET_NAME` | Yes | Exact R2 bucket name |
-| `DOWNLOAD_SIGNING_SECRET` | Yes | 32+ char random hex secret for HMAC 5m tokens |
-| `QSTASH_TOKEN` | Prod | Upstash QStash (US) token |
-| `QSTASH_CURRENT_SIGNING_KEY` | Prod | Upstash QStash current signing key |
-| `QSTASH_NEXT_SIGNING_KEY` | Prod | Upstash QStash next signing key |
-| `APP_BASE_URL` | Prod | Exact live URL, no trailing slash (e.g. `https://morph-dhxb.vercel.app`) |
-| `UPSTASH_REDIS_REST_URL` | Optional | Distributed IP rate limiting (falls back to in-memory locally) |
-| `UPSTASH_REDIS_REST_TOKEN` | Optional | Upstash Redis REST token |
-
-4. Deploy, then verify `AllowedOrigins` in R2 CORS matches your live Vercel URL.
+- **No account required** — open the page and convert immediately. Nothing is tied to your name or email.
+- **Originals deleted right away** — the moment your file finishes converting (even if something goes wrong), your uploaded original is deleted immediately.
+- **5-minute self-destructing links** — every download link comes with a live `05:00` countdown. Once time runs out, the link stops working and the converted file is permanently erased.
+- **Private by default** — your files are never published to public URLs or shared galleries.
 
 ---
 
-## Local Development
+## Good to Know
 
-```bash
-# Install Node dependencies
-pnpm install
-
-# Create Python venv & install dev dependencies
-python -m venv .venv
-.venv\Scripts\pip install -r requirements-dev.txt   # macOS/Linux: .venv/bin/pip
-
-# Configure local env vars
-cp .env.example .env.local
-
-# Run Next.js (:3000) + FastAPI (:8000) concurrently
-pnpm dev
-```
-
-### Verification
-
-```bash
-pnpm typecheck   # Strict TypeScript check
-pnpm test:py     # 22 pytest tests (converters, R2 SigV4, ephemeral purge, latency)
-pnpm build       # Production Next.js build
-```
+- **File size**: Up to **25 MB** per file
+- **Batch size**: Up to **10 files** per conversion
+- **Fair use**: Up to **10 conversions per hour** per visitor
+- **Light & Dark themes**: Switch anytime from the top-right corner
 
 ---
 
-## License
-
-MIT — built by [vanrcg.tech](https://vanrcg.tech).
+<p align="center">
+  Built by <a href="https://vanrcg.tech">vanrcg.tech</a> · MIT License
+</p>
