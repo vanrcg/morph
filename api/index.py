@@ -23,13 +23,13 @@ _MIME_TYPES = {
 }
 
 
-class BlobFileInput(BaseModel):
-    url: str = Field(min_length=1)
+class StorageFileInput(BaseModel):
+    key: str = Field(min_length=1)
     filename: str = Field(min_length=1)
 
 
 class ConvertRequest(BaseModel):
-    files: list[BlobFileInput] = Field(min_length=1, max_length=MAX_BATCH_FILES)
+    files: list[StorageFileInput] = Field(min_length=1, max_length=MAX_BATCH_FILES)
     targetExt: str = Field(min_length=1)
     options: dict[str, Any] | None = None
 
@@ -70,13 +70,13 @@ async def convert_files(
             detail="Rate limit exceeded (10 conversions/hour/IP).",
         )
 
-    source_urls = [item.url for item in payload.files]
+    source_keys = [item.key for item in payload.files]
     target_ext = normalize_ext(payload.targetExt)
 
     try:
         downloaded: list[tuple[str, bytes]] = []
         for item in payload.files:
-            raw = await storage.fetch_blob(item.url)
+            raw = await storage.fetch_object(item.key)
             downloaded.append((item.filename, raw))
 
         if len(downloaded) == 1:
@@ -98,17 +98,17 @@ async def convert_files(
             out_name = "morph-batch.zip"
             content_type = _MIME_TYPES["zip"]
 
-        blob_path = f"outputs/{uuid.uuid4().hex}-{out_name}"
-        output_url = await storage.upload_blob(blob_path, output_bytes, content_type)
+        output_key = f"outputs/{uuid.uuid4().hex}-{out_name}"
+        stored_key = await storage.upload_object(output_key, output_bytes, content_type)
 
-        await storage.schedule_blob_cleanup(
-            output_url,
+        await storage.schedule_object_cleanup(
+            stored_key,
             delay="5m",
             base_url=_base_url(request),
         )
 
         token, expires_at = tokens.create_download_token(
-            blob_url=output_url,
+            blob_url=stored_key,
             filename=out_name,
             content_type=content_type,
         )
@@ -124,8 +124,8 @@ async def convert_files(
         status = 413 if exc.code == "FILE_TOO_LARGE" else 400
         raise HTTPException(status_code=status, detail=exc.message) from exc
     finally:
-        # Always purge uploaded source blobs immediately (success or failure).
+        # Always purge uploaded source R2 objects immediately (success or failure).
         try:
-            await storage.delete_blobs(source_urls)
+            await storage.delete_objects(source_keys)
         except Exception:
             pass

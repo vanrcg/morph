@@ -1,10 +1,11 @@
 import { Receiver } from "@upstash/qstash";
-import { del } from "@vercel/blob";
 import { NextResponse } from "next/server";
 
+import { deleteR2Objects } from "@/lib/r2";
+
 interface CleanupPayload {
-  url?: string;
-  urls?: string[];
+  key?: string;
+  keys?: string[];
 }
 
 export async function POST(request: Request): Promise<NextResponse> {
@@ -45,12 +46,12 @@ export async function POST(request: Request): Promise<NextResponse> {
   }
 
   const targets = [
-    ...(payload.url ? [payload.url] : []),
-    ...(Array.isArray(payload.urls) ? payload.urls : []),
-  ].filter((u) => typeof u === "string" && u.length > 0);
+    ...(payload.key ? [payload.key] : []),
+    ...(Array.isArray(payload.keys) ? payload.keys : []),
+  ].filter((k) => typeof k === "string" && k.length > 0);
 
   if (targets.length > 0) {
-    await del(targets);
+    await deleteR2Objects(targets);
   }
 
   return NextResponse.json({ deleted: targets.length });

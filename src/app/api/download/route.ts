@@ -1,11 +1,7 @@
-import { del } from "@vercel/blob";
 import { NextResponse } from "next/server";
 
+import { createPresignedGetUrl, deleteR2Objects } from "@/lib/r2";
 import { verifyDownloadToken } from "@/lib/tokens";
-
-function sanitizeFilename(name: string): string {
-  return name.replace(/[^a-zA-Z0-9._-]/g, "_") || "download";
-}
 
 export async function GET(request: Request): Promise<Response> {
   const { searchParams } = new URL(request.url);
@@ -27,11 +23,11 @@ export async function GET(request: Request): Promise<Response> {
   }
 
   if (verification.status === "expired") {
-    // Lazy purge fallback in case QStash callback hasn't run yet.
+    // Lazy purge fallback in case QStash callback hasn't fired yet.
     try {
-      await del(verification.payload.u);
+      await deleteR2Objects([verification.payload.u]);
     } catch {
-      // Ignore already-deleted blob errors.
+      // Ignore already-deleted object errors.
     }
     return NextResponse.json(
       { error: "Download link expired and file has been deleted." },
@@ -39,26 +35,17 @@ export async function GET(request: Request): Promise<Response> {
     );
   }
 
-  const { u: blobUrl, n: filename, c: contentType } = verification.payload;
-  const headers: Record<string, string> = {};
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    headers.Authorization = `Bearer ${process.env.BLOB_READ_WRITE_TOKEN}`;
-  }
-
-  const upstream = await fetch(blobUrl, { headers, cache: "no-store" });
-  if (upstream.status === 404 || !upstream.ok) {
+  const { u: objectKey, n: filename } = verification.payload;
+  try {
+    const presignedUrl = await createPresignedGetUrl(objectKey, filename, 60);
+    return NextResponse.redirect(presignedUrl, {
+      status: 302,
+      headers: { "Cache-Control": "no-store" },
+    });
+  } catch (err) {
     return NextResponse.json(
-      { error: "File is no longer available." },
-      { status: 410, headers: { "Cache-Control": "no-store" } },
+      { error: (err as Error).message },
+      { status: 500 },
     );
   }
-
-  return new Response(upstream.body, {
-    status: 200,
-    headers: {
-      "Content-Type": contentType,
-      "Content-Disposition": `attachment; filename="${sanitizeFilename(filename)}"`,
-      "Cache-Control": "no-store",
-    },
-  });
 }
