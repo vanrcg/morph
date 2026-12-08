@@ -206,3 +206,44 @@ def test_unicode_pdf_and_wide_csv_landscape_and_md_docx_tables() -> None:
     assert doc.tables[0].cell(0, 0).text == "Key"
     assert doc.tables[0].cell(1, 1).text == "morph"
     assert any(p.style and "List Number" in p.style.name for p in doc.paragraphs)
+
+
+def test_pdf_to_docx_rich_layout_fonts_colors_tables_and_images() -> None:
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("Helvetica", "B", 16)
+    pdf.set_text_color(217, 119, 6)
+    pdf.cell(0, 10, "Amber Heading", new_x="LMARGIN", new_y="NEXT")
+
+    pdf.set_font("Helvetica", "", 11)
+    pdf.set_text_color(0, 0, 0)
+    pdf.cell(0, 7, "Body text paragraph.", new_x="LMARGIN", new_y="NEXT")
+
+    with pdf.table() as tbl:
+        r0 = tbl.row()
+        r0.cell("Metric")
+        r0.cell("Value")
+        r1 = tbl.row()
+        r1.cell("Latency")
+        r1.cell("120ms")
+
+    img = Image.new("RGB", (80, 40), color=(245, 158, 11))
+    ibuf = io.BytesIO()
+    img.save(ibuf, format="PNG")
+    pdf.ln(4)
+    pdf.image(io.BytesIO(ibuf.getvalue()), w=40)
+
+    docx_bytes = registry.convert_one(bytes(pdf.output()), "pdf", "docx")
+    assert docx_bytes.startswith(b"PK\x03\x04")
+    doc = Document(io.BytesIO(docx_bytes))
+
+    # Bold + amber color preserved on heading run
+    heading_runs = [r for p in doc.paragraphs for r in p.runs if "Amber Heading" in r.text]
+    assert heading_runs
+    assert heading_runs[0].bold is True
+    assert heading_runs[0].font.color.rgb is not None
+    assert str(heading_runs[0].font.color.rgb).upper() == "D97706"
+
+    # Table and embedded image preserved
+    assert len(doc.tables) >= 1
+    assert len(doc.inline_shapes) >= 1
