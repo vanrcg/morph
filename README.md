@@ -61,5 +61,5 @@ Converting a file shouldn't mean sitting through pop-up ads, creating an account
 ---
 
 <p align="center">
-  Built by <a href="https://vanrcg.tech">vanrcg.tech</a> · MIT License
+  Built by <a href="https://vanrcg.tech">vanrcg.tech</a> · <a href="./LICENSE.md">MIT License</a>
 </p>

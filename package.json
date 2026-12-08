@@ -1,6 +1,7 @@
 {
   "name": "morph",
   "version": "0.1.0",
+  "license": "MIT",
   "private": true,
   "scripts": {
     "dev": "concurrently -n next,py -c cyan,yellow \"pnpm dev:next\" \"pnpm dev:py\"",
