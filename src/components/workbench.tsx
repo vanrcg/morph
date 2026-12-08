@@ -1,6 +1,7 @@
 "use client";
 
 import { AnimatePresence, m } from "motion/react";
+import Link from "next/link";
 import { useRef, useState } from "react";
 
 import { CornerCrosshairs, DotCanvas } from "@/components/dot-canvas";
@@ -112,6 +113,24 @@ export function Workbench() {
             onFiles={wb.addFiles}
           />
 
+          <p className="font-mono-tech mt-2.5 text-center text-[10px] text-[var(--text-muted)]">
+            By converting files you agree to our{" "}
+            <Link
+              href="/terms"
+              className="underline decoration-[var(--border-ink)] underline-offset-4 transition-colors hover:text-[var(--text-primary)]"
+            >
+              Terms
+            </Link>{" "}
+            &amp;{" "}
+            <Link
+              href="/privacy"
+              className="underline decoration-[var(--border-ink)] underline-offset-4 transition-colors hover:text-[var(--text-primary)]"
+            >
+              Privacy Policy
+            </Link>
+            .
+          </p>
+
           <AnimatePresence>
             {(wb.errorMsg || wb.registryError) && (
               <m.div
@@ -150,14 +169,30 @@ export function Workbench() {
 
         <footer className="font-mono-tech mt-5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[var(--text-muted)]">
           <span>Zero-auth · Source purged immediately · Output TTL 05:00</span>
-          <a
-            href="https://vanrcg.tech"
-            target="_blank"
-            rel="noreferrer"
-            className="underline-offset-4 transition-colors hover:text-[var(--text-primary)] hover:underline"
-          >
-            vanrcg.tech
-          </a>
+          <div className="flex items-center gap-3">
+            <Link
+              href="/terms"
+              className="underline-offset-4 transition-colors hover:text-[var(--text-primary)] hover:underline"
+            >
+              Terms
+            </Link>
+            <span aria-hidden="true">·</span>
+            <Link
+              href="/privacy"
+              className="underline-offset-4 transition-colors hover:text-[var(--text-primary)] hover:underline"
+            >
+              Privacy
+            </Link>
+            <span aria-hidden="true">·</span>
+            <a
+              href="https://vanrcg.tech"
+              target="_blank"
+              rel="noreferrer"
+              className="underline-offset-4 transition-colors hover:text-[var(--text-primary)] hover:underline"
+            >
+              vanrcg.tech
+            </a>
+          </div>
         </footer>
 
         <FormatsDrawer
