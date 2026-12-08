@@ -2,7 +2,11 @@ import type { NextConfig } from "next";
 
 const securityHeaders = [
   { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
+  {
+    key: "Content-Security-Policy",
+    value:
+      "frame-ancestors 'self' https://vanrcg.tech https://www.vanrcg.tech https://*.vanrcg.tech https://van-pf.vercel.app http://localhost:* http://127.0.0.1:*",
+  },
   { key: "Referrer-Policy", value: "no-referrer" },
 ];
 
