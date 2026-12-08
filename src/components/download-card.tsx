@@ -11,6 +11,12 @@ interface DownloadCardProps {
   onReset: () => void;
 }
 
+function formatBytes(bytes: number): string {
+  if (bytes < 1024) return `${bytes} B`;
+  if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+  return `${(bytes / (1024 * 1024)).toFixed(2)} MB`;
+}
+
 function formatCountdown(seconds: number): string {
   const clamped = Math.max(0, seconds);
   const mins = Math.floor(clamped / 60);
@@ -66,6 +72,37 @@ export function DownloadCard({ result, onReset }: DownloadCardProps) {
           <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">
             {result.filename}
           </p>
+          {typeof result.inputBytes === "number" &&
+            typeof result.outputBytes === "number" &&
+            result.inputBytes > 0 && (
+              <p className="font-mono-tech mt-1 text-[11px] tabular-nums text-[var(--text-muted)]">
+                {formatBytes(result.inputBytes)} →{" "}
+                {formatBytes(result.outputBytes)} ·{" "}
+                {result.outputBytes === result.inputBytes ? (
+                  <span>already optimal</span>
+                ) : result.outputBytes < result.inputBytes ? (
+                  <span className="text-[var(--accent)]">
+                    -
+                    {Math.round(
+                      ((result.inputBytes - result.outputBytes) /
+                        result.inputBytes) *
+                        100,
+                    )}
+                    %
+                  </span>
+                ) : (
+                  <span>
+                    +
+                    {Math.round(
+                      ((result.outputBytes - result.inputBytes) /
+                        result.inputBytes) *
+                        100,
+                    )}
+                    %
+                  </span>
+                )}
+              </p>
+            )}
         </div>
         <div className="text-right">
           <p className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--text-muted)]">

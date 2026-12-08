@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import type {
+  CompressionPreset,
   ConvertResponse,
   FormatsResponse,
   QueuedFile,
@@ -18,6 +19,8 @@ export function useWorkbench() {
   const [registryError, setRegistryError] = useState<string | null>(null);
   const [queue, setQueue] = useState<QueuedFile[]>([]);
   const [targetExt, setTargetExt] = useState<string>("pdf");
+  const [preset, setPreset] = useState<CompressionPreset>("balanced");
+  const [maxSizeKb, setMaxSizeKb] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<ConvertResponse | null>(null);
@@ -59,6 +62,18 @@ export function useWorkbench() {
       setTargetExt(commonTargets.includes("pdf") ? "pdf" : commonTargets[0]);
     }
   }, [commonTargets, targetExt]);
+
+  const supportsCompression = useMemo(() => {
+    if (!formats || queue.length === 0 || !targetExt) return false;
+    return queue.every((item) =>
+      formats.converters.some(
+        (c) =>
+          Boolean(c.optionsSchema && "preset" in c.optionsSchema) &&
+          c.sourceExts.includes(item.ext) &&
+          c.targetExts.includes(targetExt),
+      ),
+    );
+  }, [formats, queue, targetExt]);
 
   const acceptAttr = useMemo(() => {
     if (!formats) return undefined;
@@ -184,10 +199,20 @@ export function useWorkbench() {
 
       setQueue((prev) => prev.map((q) => ({ ...q, status: "converting" })));
 
+      const parsedMaxKb = Number(maxSizeKb);
+      const options = supportsCompression
+        ? {
+            preset,
+            ...(Number.isFinite(parsedMaxKb) && parsedMaxKb > 0
+              ? { maxSizeKb: parsedMaxKb }
+              : {}),
+          }
+        : undefined;
+
       const res = await fetch("/api/py/convert", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ files: uploadedFiles, targetExt }),
+        body: JSON.stringify({ files: uploadedFiles, targetExt, options }),
       });
 
       const data = (await res.json()) as ConvertResponse & { detail?: string };
@@ -215,6 +240,11 @@ export function useWorkbench() {
     queue,
     targetExt,
     setTargetExt,
+    preset,
+    setPreset,
+    maxSizeKb,
+    setMaxSizeKb,
+    supportsCompression,
     commonTargets,
     acceptAttr,
     busy,

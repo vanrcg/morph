@@ -19,6 +19,7 @@ _MIME_TYPES = {
     "jpg": "image/jpeg",
     "jpeg": "image/jpeg",
     "webp": "image/webp",
+    "gif": "image/gif",
     "zip": "application/zip",
 }
 
@@ -98,6 +99,9 @@ async def convert_files(
             out_name = "morph-batch.zip"
             content_type = _MIME_TYPES["zip"]
 
+        input_bytes_total = sum(len(raw) for _, raw in downloaded)
+        output_bytes_total = len(output_bytes)
+
         output_key = f"outputs/{uuid.uuid4().hex}-{out_name}"
         stored_key = await storage.upload_object(output_key, output_bytes, content_type)
 
@@ -119,6 +123,8 @@ async def convert_files(
             "contentType": content_type,
             "expiresAt": expires_at,
             "ttlSeconds": tokens.DOWNLOAD_TTL_SECONDS,
+            "inputBytes": input_bytes_total,
+            "outputBytes": output_bytes_total,
         }
     except ConversionError as exc:
         status = 413 if exc.code == "FILE_TOO_LARGE" else 400

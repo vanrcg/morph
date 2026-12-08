@@ -1,3 +1,5 @@
+export type CompressionPreset = "lossless" | "balanced" | "maximum";
+
 export interface ConverterInfo {
   id: string;
   label: string;
@@ -5,6 +7,7 @@ export interface ConverterInfo {
   sourceExts: string[];
   targetExts: string[];
   maxSizeMb: number;
+  optionsSchema?: Record<string, unknown>;
 }
 
 export interface FormatsResponse {
@@ -22,6 +25,8 @@ export interface ConvertResponse {
   contentType: string;
   expiresAt: number;
   ttlSeconds: number;
+  inputBytes?: number;
+  outputBytes?: number;
 }
 
 export type QueueStatus = "queued" | "uploading" | "converting" | "ready" | "error";

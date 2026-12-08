@@ -3,15 +3,26 @@
 import { AnimatePresence, m } from "motion/react";
 
 import { ArrowRightIcon, CloseIcon, FileIcon } from "@/components/icons";
-import type { QueuedFile } from "@/lib/types";
+import type { CompressionPreset, QueuedFile } from "@/lib/types";
+
+const PRESETS: Array<{ id: CompressionPreset; label: string }> = [
+  { id: "lossless", label: "Lossless" },
+  { id: "balanced", label: "Balanced" },
+  { id: "maximum", label: "Maximum" },
+];
 
 interface FileQueueProps {
   queue: QueuedFile[];
   maxBatchFiles: number;
   commonTargets: string[];
   targetExt: string;
+  preset: CompressionPreset;
+  maxSizeKb: string;
+  supportsCompression: boolean;
   busy: boolean;
   onSelectTarget: (ext: string) => void;
+  onSelectPreset: (preset: CompressionPreset) => void;
+  onChangeMaxSizeKb: (value: string) => void;
   onRemove: (id: string) => void;
   onClear: () => void;
   onConvert: () => void;
@@ -28,12 +39,24 @@ export function FileQueue({
   maxBatchFiles,
   commonTargets,
   targetExt,
+  preset,
+  maxSizeKb,
+  supportsCompression,
   busy,
   onSelectTarget,
+  onSelectPreset,
+  onChangeMaxSizeKb,
   onRemove,
   onClear,
   onConvert,
 }: FileQueueProps) {
+  const isSameFormat =
+    queue.length > 0 &&
+    queue.every(
+      (item) =>
+        item.ext === targetExt ||
+        (item.ext === "jpeg" && targetExt === "jpg"),
+    );
   return (
     <m.section
       initial={{ opacity: 0, y: 8 }}
@@ -108,6 +131,51 @@ export function FileQueue({
         </AnimatePresence>
       </ul>
 
+      {supportsCompression && (
+        <div className="flex flex-wrap items-center justify-between gap-3 border border-[var(--border-grid)] bg-[var(--surface-recessed)] px-3.5 py-2.5">
+          <div className="flex flex-wrap items-center gap-2.5">
+            <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
+              Compression
+            </span>
+            <div className="flex items-center border border-[var(--border-grid)] bg-[var(--surface-tile)]">
+              {PRESETS.map((p) => {
+                const active = preset === p.id;
+                return (
+                  <button
+                    key={p.id}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => onSelectPreset(p.id)}
+                    className={`font-mono-tech px-2.5 py-1 text-[11px] transition-colors ${
+                      active
+                        ? "bg-[var(--accent)] font-medium text-[#0c0a09]"
+                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {p.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <label className="font-mono-tech flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
+            <span>Max KB</span>
+            <input
+              type="number"
+              min={1}
+              max={25600}
+              inputMode="numeric"
+              disabled={busy}
+              value={maxSizeKb}
+              onChange={(e) => onChangeMaxSizeKb(e.target.value)}
+              placeholder="auto"
+              className="w-20 border border-[var(--border-grid)] bg-[var(--surface-tile)] px-2 py-1 text-right text-[11px] tabular-nums text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
+            />
+          </label>
+        </div>
+      )}
+
       <div className="flex flex-col justify-between gap-4 pt-1 sm:flex-row sm:items-center">
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
@@ -163,8 +231,8 @@ export function FileQueue({
           {busy
             ? "Processing..."
             : queue.length > 1
-              ? `Convert ${queue.length} → ZIP (.${targetExt})`
-              : `Convert → .${targetExt}`}
+              ? `${isSameFormat ? "Optimize" : "Convert"} ${queue.length} → ZIP (.${targetExt})`
+              : `${isSameFormat ? "Optimize" : "Convert"} → .${targetExt}`}
         </m.button>
       </div>
     </m.section>

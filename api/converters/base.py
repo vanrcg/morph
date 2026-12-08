@@ -62,6 +62,9 @@ def validate_magic_bytes(data: bytes, ext: str) -> None:
     elif ext == "docx":
         if not data.startswith(b"PK\x03\x04"):
             raise ConversionError("INVALID_INPUT", "Invalid DOCX (ZIP) signature.")
+    elif ext == "pdf":
+        if not data.startswith(b"%PDF-"):
+            raise ConversionError("INVALID_INPUT", "Invalid PDF signature.")
     elif ext in _TEXT_EXTS:
         if b"\x00" in data:
             raise ConversionError("INVALID_INPUT", f"Binary data rejected for .{ext}.")
@@ -80,6 +83,7 @@ class BaseConverter(ABC):
     source_exts: tuple[str, ...]
     target_exts: tuple[str, ...]
     max_size_mb: int = MAX_FILE_SIZE_MB
+    allow_same_ext: bool = False
     options_schema: dict[str, Any] = {}
 
     def validate_input(self, data: bytes, source_ext: str) -> None:

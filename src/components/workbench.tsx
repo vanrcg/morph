@@ -152,8 +152,13 @@ export function Workbench() {
               maxBatchFiles={wb.formats?.limits.maxBatchFiles ?? 10}
               commonTargets={wb.commonTargets}
               targetExt={wb.targetExt}
+              preset={wb.preset}
+              maxSizeKb={wb.maxSizeKb}
+              supportsCompression={wb.supportsCompression}
               busy={wb.busy}
               onSelectTarget={wb.setTargetExt}
+              onSelectPreset={wb.setPreset}
+              onChangeMaxSizeKb={wb.setMaxSizeKb}
               onRemove={wb.removeFile}
               onClear={handleReset}
               onConvert={wb.handleConvert}

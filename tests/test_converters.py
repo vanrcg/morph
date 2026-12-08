@@ -49,6 +49,7 @@ def test_formats_endpoint_discovers_all_mvp_converters() -> None:
         "docx-to-pdf",
         "image-convert",
         "image-to-pdf",
+        "pdf-compress",
         "text-to-pdf",
     }
     assert "pdf" in body["sources"]["png"]

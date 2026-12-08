@@ -17,6 +17,7 @@ const ALLOWED_EXTS = new Set([
   "csv",
   "json",
   "docx",
+  "pdf",
 ]);
 
 interface PresignBody {

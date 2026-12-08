@@ -80,7 +80,7 @@ export function DropChamber({
           : "Drop files here or click to browse"}
       </p>
       <p className="font-mono-tech mt-1.5 text-[11px] tracking-wide text-[var(--text-muted)]">
-        PNG · JPG · WEBP · GIF · MD · TXT · HTML · CSV · JSON · DOCX
+        PNG · JPG · WEBP · GIF · PDF · MD · TXT · HTML · CSV · JSON · DOCX
       </p>
     </m.div>
   );

@@ -47,7 +47,7 @@ class ConverterRegistry:
             src_n = normalize_ext(src)
             for tgt in converter.target_exts:
                 tgt_n = normalize_ext(tgt)
-                if src_n == tgt_n:
+                if src_n == tgt_n and not converter.allow_same_ext:
                     continue
                 self._pairs[(src_n, tgt_n)] = converter
 
