@@ -45,11 +45,15 @@ def test_formats_endpoint_discovers_all_mvp_converters() -> None:
     assert body["limits"] == {"maxFileSizeMb": 25, "maxBatchFiles": 10}
     ids = {c["id"] for c in body["converters"]}
     assert ids == {
+        "data-cross",
         "data-to-pdf",
+        "docx-extract",
         "docx-to-pdf",
         "image-convert",
         "image-to-pdf",
         "pdf-compress",
+        "pdf-extract",
+        "text-cross",
         "text-to-pdf",
     }
     assert "pdf" in body["sources"]["png"]

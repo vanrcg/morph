@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from abc import ABC, abstractmethod
+import html as _html
 from typing import Any
 
 MAX_FILE_SIZE_MB = 25
@@ -21,6 +22,37 @@ class ConversionError(ValueError):
 
 def normalize_ext(ext: str) -> str:
     return ext.strip().lower().lstrip(".")
+
+
+def wrap_html_document(body_html: str, title: str = "mOrph Document") -> bytes:
+    """Wrap an HTML body fragment in a clean, standalone HTML5 document."""
+    safe_title = _html.escape(title)
+    doc = (
+        "<!DOCTYPE html>\n"
+        '<html lang="en">\n'
+        "<head>\n"
+        '  <meta charset="utf-8">\n'
+        '  <meta name="viewport" content="width=device-width, initial-scale=1">\n'
+        f"  <title>{safe_title}</title>\n"
+        "  <style>\n"
+        "    :root { color-scheme: light dark; }\n"
+        "    body { font-family: system-ui, -apple-system, sans-serif; line-height: 1.6; max-width: 780px; margin: 2.5rem auto; padding: 0 1.25rem; color: #1c1917; background: #fafaf9; }\n"
+        "    @media (prefers-color-scheme: dark) { body { color: #fafaf9; background: #0c0a09; } table, th, td { border-color: #262320; } th { background: #1a1816; } code, pre { background: #1a1816; } }\n"
+        "    h1, h2, h3 { line-height: 1.25; font-weight: 500; }\n"
+        "    table { border-collapse: collapse; width: 100%; margin: 1rem 0; font-size: 0.92rem; }\n"
+        "    th, td { border: 1px solid #d6d3d1; padding: 0.45rem 0.65rem; text-align: left; vertical-align: top; }\n"
+        "    th { background: #f5f5f4; font-weight: 600; }\n"
+        "    pre { overflow-x: auto; padding: 0.85rem 1rem; background: #f5f5f4; border-radius: 4px; }\n"
+        "    code { font-family: ui-monospace, SFMono-Regular, monospace; font-size: 0.9em; }\n"
+        "    hr { border: 0; border-top: 1px solid #d6d3d1; margin: 1.75rem 0; }\n"
+        "  </style>\n"
+        "</head>\n"
+        "<body>\n"
+        f"{body_html}\n"
+        "</body>\n"
+        "</html>\n"
+    )
+    return doc.encode("utf-8")
 
 
 def safe_latin1(text: str) -> str:
