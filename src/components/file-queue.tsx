@@ -3,12 +3,43 @@
 import { AnimatePresence, m } from "motion/react";
 
 import { ArrowRightIcon, CloseIcon, FileIcon } from "@/components/icons";
-import type { CompressionPreset, QueuedFile } from "@/lib/types";
+import type {
+  CompressionPreset,
+  DpiOption,
+  MarginOption,
+  OrientationOption,
+  PageSizeOption,
+  QueuedFile,
+} from "@/lib/types";
 
 const PRESETS: Array<{ id: CompressionPreset; label: string }> = [
   { id: "lossless", label: "Best quality" },
   { id: "balanced", label: "Balanced" },
   { id: "maximum", label: "Smallest file" },
+];
+
+const PAGE_SIZES: Array<{ id: PageSizeOption; label: string }> = [
+  { id: "fit", label: "Fit image" },
+  { id: "a4", label: "A4" },
+  { id: "letter", label: "Letter" },
+];
+
+const ORIENTATIONS: Array<{ id: OrientationOption; label: string }> = [
+  { id: "auto", label: "Auto" },
+  { id: "portrait", label: "Portrait" },
+  { id: "landscape", label: "Landscape" },
+];
+
+const MARGINS: Array<{ id: MarginOption; label: string }> = [
+  { id: "none", label: "None" },
+  { id: "small", label: "Small" },
+  { id: "normal", label: "Normal" },
+];
+
+const DPIS: Array<{ id: DpiOption; label: string }> = [
+  { id: 150, label: "Standard (150)" },
+  { id: 200, label: "High (200)" },
+  { id: 300, label: "Print (300)" },
 ];
 
 interface FileQueueProps {
@@ -17,10 +48,20 @@ interface FileQueueProps {
   commonTargets: string[];
   targetExt: string;
   preset: CompressionPreset;
+  pageSize: PageSizeOption;
+  orientation: OrientationOption;
+  margin: MarginOption;
+  dpi: DpiOption;
   supportsCompression: boolean;
+  supportsPdfLayout: boolean;
+  supportsDpi: boolean;
   busy: boolean;
   onSelectTarget: (ext: string) => void;
   onSelectPreset: (preset: CompressionPreset) => void;
+  onSelectPageSize: (size: PageSizeOption) => void;
+  onSelectOrientation: (orientation: OrientationOption) => void;
+  onSelectMargin: (margin: MarginOption) => void;
+  onSelectDpi: (dpi: DpiOption) => void;
   onRemove: (id: string) => void;
   onClear: () => void;
   onConvert: () => void;
@@ -38,10 +79,20 @@ export function FileQueue({
   commonTargets,
   targetExt,
   preset,
+  pageSize,
+  orientation,
+  margin,
+  dpi,
   supportsCompression,
+  supportsPdfLayout,
+  supportsDpi,
   busy,
   onSelectTarget,
   onSelectPreset,
+  onSelectPageSize,
+  onSelectOrientation,
+  onSelectMargin,
+  onSelectDpi,
   onRemove,
   onClear,
   onConvert,
@@ -127,33 +178,134 @@ export function FileQueue({
         </AnimatePresence>
       </ul>
 
-      {supportsCompression && (
-        <div className="flex flex-wrap items-center justify-between gap-3 border border-[var(--border-grid)] bg-[var(--surface-recessed)] px-3.5 py-2.5">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
-              Quality
-            </span>
-            <div className="flex items-center border border-[var(--border-grid)] bg-[var(--surface-tile)]">
-              {PRESETS.map((p) => {
-                const active = preset === p.id;
-                return (
+      {(supportsCompression || supportsPdfLayout || supportsDpi) && (
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-2.5 border border-[var(--border-grid)] bg-[var(--surface-recessed)] px-3.5 py-2.5">
+          {supportsPdfLayout && (
+            <>
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                  Page size
+                </span>
+                <div className="flex items-center border border-[var(--border-grid)] bg-[var(--surface-tile)]">
+                  {PAGE_SIZES.map((s) => (
+                    <button
+                      key={s.id}
+                      type="button"
+                      disabled={busy}
+                      onClick={() => onSelectPageSize(s.id)}
+                      className={`font-mono-tech px-2.5 py-1 text-[11px] transition-colors ${
+                        pageSize === s.id
+                          ? "bg-[var(--accent)] font-medium text-[#0c0a09]"
+                          : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      {s.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {pageSize !== "fit" && (
+                <>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                      Orientation
+                    </span>
+                    <div className="flex items-center border border-[var(--border-grid)] bg-[var(--surface-tile)]">
+                      {ORIENTATIONS.map((o) => (
+                        <button
+                          key={o.id}
+                          type="button"
+                          disabled={busy}
+                          onClick={() => onSelectOrientation(o.id)}
+                          className={`font-mono-tech px-2.5 py-1 text-[11px] transition-colors ${
+                            orientation === o.id
+                              ? "bg-[var(--accent)] font-medium text-[#0c0a09]"
+                              : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          {o.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                      Margins
+                    </span>
+                    <div className="flex items-center border border-[var(--border-grid)] bg-[var(--surface-tile)]">
+                      {MARGINS.map((mOpt) => (
+                        <button
+                          key={mOpt.id}
+                          type="button"
+                          disabled={busy}
+                          onClick={() => onSelectMargin(mOpt.id)}
+                          className={`font-mono-tech px-2.5 py-1 text-[11px] transition-colors ${
+                            margin === mOpt.id
+                              ? "bg-[var(--accent)] font-medium text-[#0c0a09]"
+                              : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                          }`}
+                        >
+                          {mOpt.label}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </>
+              )}
+            </>
+          )}
+
+          {supportsDpi && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                Resolution
+              </span>
+              <div className="flex items-center border border-[var(--border-grid)] bg-[var(--surface-tile)]">
+                {DPIS.map((d) => (
+                  <button
+                    key={d.id}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => onSelectDpi(d.id)}
+                    className={`font-mono-tech px-2.5 py-1 text-[11px] transition-colors ${
+                      dpi === d.id
+                        ? "bg-[var(--accent)] font-medium text-[#0c0a09]"
+                        : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
+                    }`}
+                  >
+                    {d.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {supportsCompression && (
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="font-mono-tech text-[10px] uppercase tracking-[0.16em] text-[var(--text-muted)]">
+                Quality
+              </span>
+              <div className="flex items-center border border-[var(--border-grid)] bg-[var(--surface-tile)]">
+                {PRESETS.map((p) => (
                   <button
                     key={p.id}
                     type="button"
                     disabled={busy}
                     onClick={() => onSelectPreset(p.id)}
                     className={`font-mono-tech px-2.5 py-1 text-[11px] transition-colors ${
-                      active
+                      preset === p.id
                         ? "bg-[var(--accent)] font-medium text-[#0c0a09]"
                         : "text-[var(--text-muted)] hover:text-[var(--text-primary)]"
                     }`}
                   >
                     {p.label}
                   </button>
-                );
-              })}
+                ))}
+              </div>
             </div>
-          </div>
+          )}
         </div>
       )}
 

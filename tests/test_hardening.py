@@ -26,11 +26,16 @@ def test_high_res_image_to_pdf_latency() -> None:
 
 def test_max_batch_10_files_zip_latency() -> None:
     """Ensure a max 10-file mixed batch converts and zips well under 5 seconds."""
+    png_buf = io.BytesIO()
+    Image.new("RGB", (128, 128), color=(245, 158, 11)).save(png_buf, format="PNG")
+    jpg_buf = io.BytesIO()
+    Image.new("RGB", (128, 128), color=(28, 25, 23)).save(jpg_buf, format="JPEG")
+
     items: list[tuple[str, bytes]] = []
     for i in range(5):
-        items.append((f"note_{i}.md", f"# Note {i}\n\nBatch item {i}.".encode("utf-8")))
+        items.append((f"img_{i}.png", png_buf.getvalue()))
     for i in range(5):
-        items.append((f"table_{i}.csv", f"id,name\n{i},item-{i}\n".encode("utf-8")))
+        items.append((f"photo_{i}.jpg", jpg_buf.getvalue()))
 
     t0 = time.perf_counter()
     zip_bytes = registry.convert_batch_zip(items, "pdf")

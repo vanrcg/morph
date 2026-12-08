@@ -3,10 +3,11 @@ from __future__ import annotations
 import io
 import zipfile
 
+import fitz
 import pytest
-from docx import Document
 from fastapi.testclient import TestClient
 from PIL import Image
+from pypdf import PdfReader
 
 from api.converters import ConversionError, registry
 from api.converters.base import MAX_FILE_SIZE_BYTES
@@ -15,29 +16,27 @@ from api.index import app
 client = TestClient(app)
 
 
-def _make_image(fmt: str, mode: str = "RGBA") -> bytes:
+def _make_image(
+    fmt: str,
+    mode: str = "RGBA",
+    size: tuple[int, int] = (32, 32),
+) -> bytes:
     color = (245, 158, 11, 200) if mode == "RGBA" else (245, 158, 11)
-    img = Image.new(mode, (32, 32), color=color)
+    img = Image.new(mode, size, color=color)
     buf = io.BytesIO()
     img.save(buf, format=fmt)
     return buf.getvalue()
 
 
-def _make_docx() -> bytes:
-    doc = Document()
-    doc.add_heading("Morph Report", level=1)
-    doc.add_paragraph("Modular conversion test — smart quotes \u201chello\u201d.")
-    tbl = doc.add_table(rows=2, cols=2)
-    tbl.cell(0, 0).text = "Key"
-    tbl.cell(0, 1).text = "Value"
-    tbl.cell(1, 0).text = "Engine"
-    tbl.cell(1, 1).text = "morph"
-    buf = io.BytesIO()
-    doc.save(buf)
-    return buf.getvalue()
+def _make_pdf(pages: int = 1) -> bytes:
+    doc = fitz.open()
+    for i in range(pages):
+        page = doc.new_page(width=400, height=600)
+        page.insert_text((50, 80), f"mOrph Page {i + 1}", fontsize=18)
+    return doc.tobytes()
 
 
-def test_formats_endpoint_discovers_all_mvp_converters() -> None:
+def test_formats_endpoint_discovers_media_and_pdf_converters() -> None:
     res = client.get("/api/py/formats")
     assert res.status_code == 200
     body = res.json()
@@ -45,21 +44,15 @@ def test_formats_endpoint_discovers_all_mvp_converters() -> None:
     assert body["limits"] == {"maxFileSizeMb": 25, "maxBatchFiles": 10}
     ids = {c["id"] for c in body["converters"]}
     assert ids == {
-        "data-cross",
-        "data-to-pdf",
-        "docx-extract",
-        "docx-to-pdf",
         "image-convert",
         "image-to-pdf",
         "pdf-compress",
-        "pdf-extract",
-        "text-cross",
-        "text-to-pdf",
+        "pdf-to-images",
     }
     assert "pdf" in body["sources"]["png"]
     assert "webp" in body["sources"]["png"]
-    assert "pdf" in body["sources"]["docx"]
-    assert "pdf" in body["sources"]["csv"]
+    assert "png" in body["sources"]["pdf"]
+    assert "pdf" in body["sources"]["pdf"]
 
 
 @pytest.mark.parametrize(
@@ -77,6 +70,40 @@ def test_image_to_pdf(ext: str, pil_fmt: str, mode: str) -> None:
     assert out.startswith(b"%PDF-")
 
 
+def test_image_to_pdf_layout_options() -> None:
+    wide_img = _make_image("PNG", mode="RGB", size=(400, 200))
+
+    # A4 portrait forced
+    p_bytes = registry.convert_one(
+        wide_img,
+        "png",
+        "pdf",
+        options={"pageSize": "a4", "orientation": "portrait", "margin": "small"},
+    )
+    p_box = PdfReader(io.BytesIO(p_bytes)).pages[0].mediabox
+    assert float(p_box.height) > float(p_box.width)
+
+    # A4 landscape (auto-detected from wide image)
+    l_bytes = registry.convert_one(
+        wide_img,
+        "png",
+        "pdf",
+        options={"pageSize": "a4", "orientation": "auto", "margin": "normal"},
+    )
+    l_box = PdfReader(io.BytesIO(l_bytes)).pages[0].mediabox
+    assert float(l_box.width) > float(l_box.height)
+
+    # Letter landscape forced
+    lt_bytes = registry.convert_one(
+        wide_img,
+        "png",
+        "pdf",
+        options={"pageSize": "letter", "orientation": "landscape", "margin": "none"},
+    )
+    lt_box = PdfReader(io.BytesIO(lt_bytes)).pages[0].mediabox
+    assert float(lt_box.width) > float(lt_box.height)
+
+
 def test_image_format_conversions() -> None:
     png = _make_image("PNG", mode="RGBA")
 
@@ -90,41 +117,39 @@ def test_image_format_conversions() -> None:
     assert png_back.startswith(b"\x89PNG\r\n\x1a\n")
 
 
-@pytest.mark.parametrize(
-    ("ext", "payload"),
-    [
-        ("txt", b"Plain text line 1\nLine 2 \xe2\x80\x94 utf8"),
-        ("md", b"# Heading\n\n- item **one**\n- item `two`\n"),
-        ("html", b"<h1>Title</h1><p>Hello <b>morph</b></p>"),
-    ],
-)
-def test_text_and_markup_to_pdf(ext: str, payload: bytes) -> None:
-    out = registry.convert_one(payload, ext, "pdf")
-    assert out.startswith(b"%PDF-")
+def test_pdf_to_images_single_and_multipage_zip() -> None:
+    single_pdf = _make_pdf(pages=1)
+    png_150 = registry.convert_one(single_pdf, "pdf", "png", options={"dpi": 150})
+    png_300 = registry.convert_one(single_pdf, "pdf", "png", options={"dpi": 300})
+    assert png_150.startswith(b"\x89PNG\r\n\x1a\n")
+    assert png_300.startswith(b"\x89PNG\r\n\x1a\n")
+    with Image.open(io.BytesIO(png_150)) as im150, Image.open(io.BytesIO(png_300)) as im300:
+        assert im300.width > im150.width
 
+    jpg_out = registry.convert_one(single_pdf, "pdf", "jpg", options={"preset": "balanced"})
+    assert jpg_out.startswith(b"\xff\xd8\xff")
 
-def test_data_to_pdf() -> None:
-    csv_out = registry.convert_one(b"name,role\nvanrcg,builder\nmorph,engine\n", "csv", "pdf")
-    assert csv_out.startswith(b"%PDF-")
+    webp_out = registry.convert_one(single_pdf, "pdf", "webp", options={"preset": "lossless"})
+    assert webp_out[:4] == b"RIFF" and webp_out[8:12] == b"WEBP"
 
-    json_out = registry.convert_one(b'{"service":"morph","ttl_sec":300}', "json", "pdf")
-    assert json_out.startswith(b"%PDF-")
-
-
-def test_docx_to_pdf() -> None:
-    out = registry.convert_one(_make_docx(), "docx", "pdf")
-    assert out.startswith(b"%PDF-")
+    multi_pdf = _make_pdf(pages=3)
+    zip_out = registry.convert_one(multi_pdf, "pdf", "png", options={"dpi": 150})
+    assert zip_out.startswith(b"PK\x03\x04")
+    with zipfile.ZipFile(io.BytesIO(zip_out)) as zf:
+        assert sorted(zf.namelist()) == ["page_1.png", "page_2.png", "page_3.png"]
+        for name in zf.namelist():
+            assert zf.read(name).startswith(b"\x89PNG\r\n\x1a\n")
 
 
 def test_batch_zip_and_name_deduplication() -> None:
     items = [
-        ("note.md", b"# One"),
-        ("note.txt", b"Two"),
+        ("photo.png", _make_image("PNG", mode="RGB")),
+        ("photo.jpg", _make_image("JPEG", mode="RGB")),
     ]
     zip_bytes = registry.convert_batch_zip(items, "pdf")
     with zipfile.ZipFile(io.BytesIO(zip_bytes)) as zf:
         names = sorted(zf.namelist())
-        assert names == ["note.pdf", "note_1.pdf"]
+        assert names == ["photo.pdf", "photo_1.pdf"]
         for name in names:
             assert zf.read(name).startswith(b"%PDF-")
 
@@ -138,14 +163,14 @@ def test_error_paths() -> None:
         registry.convert_one(b"not a png", "png", "pdf")
     assert exc_spoof.value.code == "INVALID_INPUT"
 
-    with pytest.raises(ConversionError) as exc_json:
-        registry.convert_one(b"{bad json", "json", "pdf")
-    assert exc_json.value.code == "INVALID_INPUT"
+    with pytest.raises(ConversionError) as exc_pdf:
+        registry.convert_one(b"not a pdf", "pdf", "png")
+    assert exc_pdf.value.code == "INVALID_INPUT"
 
     with pytest.raises(ConversionError) as exc_size:
-        registry.convert_one(b"a" * (MAX_FILE_SIZE_BYTES + 1), "txt", "pdf")
+        registry.convert_one(b"\x89PNG\r\n\x1a\n" + b"a" * MAX_FILE_SIZE_BYTES, "png", "pdf")
     assert exc_size.value.code == "FILE_TOO_LARGE"
 
     with pytest.raises(ConversionError) as exc_batch:
-        registry.convert_batch_zip([("a.txt", b"x")] * 11, "pdf")
+        registry.convert_batch_zip([("a.png", _make_image("PNG"))] * 11, "pdf")
     assert exc_batch.value.code == "INVALID_INPUT"

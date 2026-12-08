@@ -11,12 +11,6 @@ const ALLOWED_EXTS = new Set([
   "jpeg",
   "webp",
   "gif",
-  "md",
-  "txt",
-  "html",
-  "csv",
-  "json",
-  "docx",
   "pdf",
 ]);
 

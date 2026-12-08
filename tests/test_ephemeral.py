@@ -8,11 +8,24 @@ from urllib.parse import parse_qs, urlparse
 
 import pytest
 from fastapi.testclient import TestClient
+from PIL import Image
 
 from api.index import app
 from api.services import rate_limit, storage, tokens
 
 client = TestClient(app)
+
+
+def _tiny_png() -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGB", (16, 16), color=(245, 158, 11)).save(buf, format="PNG")
+    return buf.getvalue()
+
+
+def _tiny_jpg() -> bytes:
+    buf = io.BytesIO()
+    Image.new("RGB", (16, 16), color=(28, 25, 23)).save(buf, format="JPEG")
+    return buf.getvalue()
 
 
 @pytest.fixture(autouse=True)
@@ -49,7 +62,7 @@ def test_convert_single_purges_source_and_schedules_5m_cleanup(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     objects: dict[str, bytes] = {
-        "uploads/src-1.md": b"# Hello Morph\n\nEphemeral R2 test."
+        "uploads/src-1.png": _tiny_png()
     }
     uploaded: dict[str, bytes] = {}
     deleted: list[list[str]] = []
@@ -79,7 +92,7 @@ def test_convert_single_purges_source_and_schedules_5m_cleanup(
     res = client.post(
         "/api/py/convert",
         json={
-            "files": [{"key": "uploads/src-1.md", "filename": "doc.md"}],
+            "files": [{"key": "uploads/src-1.png", "filename": "doc.png"}],
             "targetExt": "pdf",
         },
         headers={"x-forwarded-for": "203.0.113.10"},
@@ -91,7 +104,7 @@ def test_convert_single_purges_source_and_schedules_5m_cleanup(
     assert body["ttlSeconds"] == 300
 
     # Source R2 object purged immediately
-    assert deleted == [["uploads/src-1.md"]]
+    assert deleted == [["uploads/src-1.png"]]
 
     # Output R2 object is valid PDF and scheduled for 5m QStash cleanup
     assert len(uploaded) == 1
@@ -118,8 +131,8 @@ def test_convert_batch_outputs_zip_and_purges_all_sources(
     monkeypatch: pytest.MonkeyPatch,
 ) -> None:
     objects = {
-        "uploads/a.md": b"# A",
-        "uploads/b.txt": b"B",
+        "uploads/a.png": _tiny_png(),
+        "uploads/b.jpg": _tiny_jpg(),
     }
     uploaded: dict[str, bytes] = {}
     deleted: list[list[str]] = []
@@ -146,8 +159,8 @@ def test_convert_batch_outputs_zip_and_purges_all_sources(
         "/api/py/convert",
         json={
             "files": [
-                {"key": "uploads/a.md", "filename": "a.md"},
-                {"key": "uploads/b.txt", "filename": "b.txt"},
+                {"key": "uploads/a.png", "filename": "a.png"},
+                {"key": "uploads/b.jpg", "filename": "b.jpg"},
             ],
             "targetExt": "pdf",
         },
@@ -155,7 +168,7 @@ def test_convert_batch_outputs_zip_and_purges_all_sources(
     )
     assert res.status_code == 200
     assert res.json()["filename"] == "morph-batch.zip"
-    assert deleted == [["uploads/a.md", "uploads/b.txt"]]
+    assert deleted == [["uploads/a.png", "uploads/b.jpg"]]
 
     out_bytes = next(iter(uploaded.values()))
     with zipfile.ZipFile(io.BytesIO(out_bytes)) as zf:
@@ -189,8 +202,10 @@ def test_source_purged_even_when_conversion_fails(
 
 
 def test_rate_limit_blocks_11th_request(monkeypatch: pytest.MonkeyPatch) -> None:
+    png_bytes = _tiny_png()
+
     async def fake_fetch(key: str) -> bytes:
-        return b"hello"
+        return png_bytes
 
     async def fake_upload(key: str, data: bytes, content_type: str) -> str:
         return key
@@ -207,7 +222,7 @@ def test_rate_limit_blocks_11th_request(monkeypatch: pytest.MonkeyPatch) -> None
     monkeypatch.setattr(storage, "schedule_object_cleanup", fake_schedule)
 
     payload = {
-        "files": [{"key": "uploads/x.txt", "filename": "x.txt"}],
+        "files": [{"key": "uploads/x.png", "filename": "x.png"}],
         "targetExt": "pdf",
     }
     headers = {"x-forwarded-for": "198.51.100.7"}

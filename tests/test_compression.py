@@ -3,7 +3,7 @@ from __future__ import annotations
 import io
 import random
 
-from fpdf import FPDF
+import fitz
 from PIL import Image
 from pypdf import PdfReader
 
@@ -21,22 +21,17 @@ def _make_noisy_image(width: int, height: int, fmt: str, **save_kwargs: object) 
 
 def _make_pdf_with_embedded_image() -> bytes:
     img_bytes = _make_noisy_image(400, 300, "PNG")
-    pdf = FPDF()
-    pdf.set_compression(False)
-    pdf.add_page()
-    pdf.set_font("Helvetica", size=12)
+    doc = fitz.open()
+    page = doc.new_page(width=595, height=842)
     for i in range(40):
-        pdf.cell(
-            0,
-            6,
+        page.insert_text(
+            (40, 40 + i * 14),
             f"Line {i}: repeated uncompressed content stream payload.",
-            new_x="LMARGIN",
-            new_y="NEXT",
+            fontsize=11,
         )
-    pdf.image(io.BytesIO(img_bytes), w=120)
-    pdf.set_title("Test Metadata Title")
-    pdf.set_author("Morph Test Author")
-    return bytes(pdf.output())
+    page.insert_image(fitz.Rect(40, 620, 360, 820), stream=img_bytes)
+    doc.set_metadata({"title": "Test Metadata Title", "author": "Morph Test Author"})
+    return doc.tobytes(deflate=False)
 
 
 def test_jpeg_compression_presets_and_exif_policy() -> None:

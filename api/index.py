@@ -21,12 +21,6 @@ _MIME_TYPES = {
     "webp": "image/webp",
     "gif": "image/gif",
     "zip": "application/zip",
-    "txt": "text/plain; charset=utf-8",
-    "md": "text/markdown; charset=utf-8",
-    "html": "text/html; charset=utf-8",
-    "csv": "text/csv; charset=utf-8",
-    "json": "application/json; charset=utf-8",
-    "docx": "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
 }
 
 
@@ -96,8 +90,12 @@ async def convert_files(
             output_bytes = registry.convert_one(
                 raw, src_ext, target_ext, options=payload.options
             )
-            out_name = f"{stem}.{target_ext}"
-            content_type = _MIME_TYPES.get(target_ext, "application/octet-stream")
+            if target_ext != "zip" and output_bytes.startswith(b"PK\x03\x04"):
+                out_name = f"{stem}-pages.zip"
+                content_type = _MIME_TYPES["zip"]
+            else:
+                out_name = f"{stem}.{target_ext}"
+                content_type = _MIME_TYPES.get(target_ext, "application/octet-stream")
         else:
             output_bytes = registry.convert_batch_zip(
                 downloaded, target_ext, options=payload.options

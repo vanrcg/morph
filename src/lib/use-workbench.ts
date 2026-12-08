@@ -5,7 +5,11 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import type {
   CompressionPreset,
   ConvertResponse,
+  DpiOption,
   FormatsResponse,
+  MarginOption,
+  OrientationOption,
+  PageSizeOption,
   QueuedFile,
 } from "@/lib/types";
 
@@ -20,6 +24,10 @@ export function useWorkbench() {
   const [queue, setQueue] = useState<QueuedFile[]>([]);
   const [targetExt, setTargetExt] = useState<string>("pdf");
   const [preset, setPreset] = useState<CompressionPreset>("balanced");
+  const [pageSize, setPageSize] = useState<PageSizeOption>("fit");
+  const [orientation, setOrientation] = useState<OrientationOption>("auto");
+  const [margin, setMargin] = useState<MarginOption>("none");
+  const [dpi, setDpi] = useState<DpiOption>(150);
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<ConvertResponse | null>(null);
@@ -64,17 +72,41 @@ export function useWorkbench() {
     }
   }, [commonTargets, targetExt]);
 
-  const supportsCompression = useMemo(() => {
-    if (!formats || queue.length === 0 || !targetExt) return false;
-    return queue.every((item) =>
-      formats.converters.some(
-        (c) =>
-          Boolean(c.optionsSchema && "preset" in c.optionsSchema) &&
-          c.sourceExts.includes(item.ext) &&
-          c.targetExts.includes(targetExt),
-      ),
-    );
+  const activeConverters = useMemo(() => {
+    if (!formats || queue.length === 0 || !targetExt) return [];
+    return queue
+      .map((item) =>
+        formats.converters.find(
+          (c) =>
+            c.sourceExts.includes(item.ext) && c.targetExts.includes(targetExt),
+        ),
+      )
+      .filter((c): c is NonNullable<typeof c> => Boolean(c));
   }, [formats, queue, targetExt]);
+
+  const supportsCompression = useMemo(() => {
+    if (activeConverters.length === 0 || activeConverters.length !== queue.length)
+      return false;
+    return activeConverters.every((c) =>
+      Boolean(c.optionsSchema && "preset" in c.optionsSchema),
+    );
+  }, [activeConverters, queue.length]);
+
+  const supportsPdfLayout = useMemo(() => {
+    if (activeConverters.length === 0 || activeConverters.length !== queue.length)
+      return false;
+    return activeConverters.every((c) =>
+      Boolean(c.optionsSchema && "pageSize" in c.optionsSchema),
+    );
+  }, [activeConverters, queue.length]);
+
+  const supportsDpi = useMemo(() => {
+    if (activeConverters.length === 0 || activeConverters.length !== queue.length)
+      return false;
+    return activeConverters.every((c) =>
+      Boolean(c.optionsSchema && "dpi" in c.optionsSchema),
+    );
+  }, [activeConverters, queue.length]);
 
   const acceptAttr = useMemo(() => {
     if (!formats) return undefined;
@@ -201,12 +233,25 @@ export function useWorkbench() {
 
       setQueue((prev) => prev.map((q) => ({ ...q, status: "converting" })));
 
-      const options = supportsCompression ? { preset } : undefined;
+      const options: Record<string, unknown> = {};
+      if (supportsCompression) options.preset = preset;
+      if (supportsDpi) options.dpi = dpi;
+      if (supportsPdfLayout) {
+        options.pageSize = pageSize;
+        if (pageSize !== "fit") {
+          options.orientation = orientation;
+          options.margin = margin;
+        }
+      }
 
       const res = await fetch("/api/py/convert", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ files: uploadedFiles, targetExt, options }),
+        body: JSON.stringify({
+          files: uploadedFiles,
+          targetExt,
+          options: Object.keys(options).length > 0 ? options : undefined,
+        }),
       });
 
       const data = (await res.json()) as ConvertResponse & { detail?: string };
@@ -236,7 +281,17 @@ export function useWorkbench() {
     setTargetExt,
     preset,
     setPreset,
+    pageSize,
+    setPageSize,
+    orientation,
+    setOrientation,
+    margin,
+    setMargin,
+    dpi,
+    setDpi,
     supportsCompression,
+    supportsPdfLayout,
+    supportsDpi,
     commonTargets,
     acceptAttr,
     busy,

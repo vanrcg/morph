@@ -30,10 +30,8 @@ Converting a file shouldn't mean sitting through pop-up ads, creating an account
 
 | You Have | You Can Turn It Into |
 | :--- | :--- |
-| **Photos & Images** (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`) | **PDF** document, or switch between **PNG**, **JPG**, and **WEBP** |
-| **Notes & Web Pages** (`.md`, `.txt`, `.html`) | Clean, readable **PDF** |
-| **Spreadsheets & Data** (`.csv`, `.json`) | Formatted **PDF** tables & listings |
-| **Word Documents** (`.docx`) | **PDF** |
+| **Photos & Images** (`.png`, `.jpg`, `.jpeg`, `.webp`, `.gif`) | **PDF** (with page size, portrait/landscape, and margin controls), or convert & compress between **PNG**, **JPG**, **WEBP**, and **GIF** |
+| **PDF Documents** (`.pdf`) | Crisp **PNG**, **JPG**, or **WEBP** page images (single image or multi-page ZIP), or **compressed PDF** |
 | **Multiple Files at Once** (up to 10) | One ready-to-download **ZIP** archive |
 
 ---
