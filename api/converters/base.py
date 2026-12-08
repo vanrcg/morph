@@ -2,7 +2,10 @@ from __future__ import annotations
 
 from abc import ABC, abstractmethod
 import html as _html
+from pathlib import Path
 from typing import Any
+
+_FONTS_DIR = Path(__file__).resolve().parent.parent / "assets" / "fonts"
 
 MAX_FILE_SIZE_MB = 25
 MAX_FILE_SIZE_BYTES = MAX_FILE_SIZE_MB * 1024 * 1024
@@ -22,6 +25,39 @@ class ConversionError(ValueError):
 
 def normalize_ext(ext: str) -> str:
     return ext.strip().lower().lstrip(".")
+
+
+def register_dejavu_fonts(
+    pdf: Any,
+    families: tuple[str, ...] = ("sans", "serif", "mono"),
+) -> bool:
+    """Register requested DejaVu Unicode TTF families (sans, serif, mono)."""
+    family_map: dict[str, list[tuple[str, str, Path]]] = {
+        "sans": [
+            ("dv-sans", "", _FONTS_DIR / "DejaVuSans.ttf"),
+            ("dv-sans", "B", _FONTS_DIR / "DejaVuSans-Bold.ttf"),
+            ("dv-sans", "I", _FONTS_DIR / "DejaVuSans-Oblique.ttf"),
+            ("dv-sans", "BI", _FONTS_DIR / "DejaVuSans-BoldOblique.ttf"),
+        ],
+        "serif": [
+            ("dv-serif", "", _FONTS_DIR / "DejaVuSerif.ttf"),
+            ("dv-serif", "B", _FONTS_DIR / "DejaVuSerif-Bold.ttf"),
+            ("dv-serif", "I", _FONTS_DIR / "DejaVuSerif-Italic.ttf"),
+            ("dv-serif", "BI", _FONTS_DIR / "DejaVuSerif-BoldItalic.ttf"),
+        ],
+        "mono": [
+            ("dv-mono", "", _FONTS_DIR / "DejaVuSansMono.ttf"),
+            ("dv-mono", "B", _FONTS_DIR / "DejaVuSansMono-Bold.ttf"),
+            ("dv-mono", "I", _FONTS_DIR / "DejaVuSansMono.ttf"),
+            ("dv-mono", "BI", _FONTS_DIR / "DejaVuSansMono-Bold.ttf"),
+        ],
+    }
+    to_load = [entry for fam in families for entry in family_map.get(fam, ())]
+    if not to_load or not all(path.is_file() for _, _, path in to_load):
+        return False
+    for family, style, path in to_load:
+        pdf.add_font(family, style, str(path))
+    return True
 
 
 def wrap_html_document(body_html: str, title: str = "mOrph Document") -> bytes:

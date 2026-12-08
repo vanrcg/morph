@@ -8,6 +8,7 @@ from typing import Any
 
 import markdown
 from docx import Document
+from docx.shared import Inches
 
 from api.converters.base import BaseConverter, wrap_html_document
 
@@ -153,12 +154,41 @@ class _HtmlToDocxParser(HTMLParser):
         self._bold = False
         self._italic = False
         self._underline = False
+        self._code = False
+        self._in_pre = False
+        self._in_blockquote = False
+        self._list_stack: list[str] = []
         self._para: Any = None
+        # Table accumulation state
+        self._in_table = False
+        self._table_rows: list[list[tuple[str, bool]]] = []
+        self._cur_row: list[tuple[str, bool]] = []
+        self._cur_cell_buf: list[str] | None = None
+        self._cur_cell_header = False
 
     def _ensure_para(self, style: str | None = None) -> Any:
         if self._para is None:
             self._para = self._doc.add_paragraph(style=style) if style else self._doc.add_paragraph()
+            if self._in_blockquote:
+                self._para.paragraph_format.left_indent = Inches(0.4)
         return self._para
+
+    def _flush_table(self) -> None:
+        if not self._table_rows:
+            return
+        col_count = max(len(r) for r in self._table_rows)
+        if col_count == 0:
+            self._table_rows.clear()
+            return
+        tbl = self._doc.add_table(rows=len(self._table_rows), cols=col_count)
+        for r_idx, row_cells in enumerate(self._table_rows):
+            for c_idx, (text, is_header) in enumerate(row_cells):
+                cell = tbl.cell(r_idx, c_idx)
+                p = cell.paragraphs[0]
+                run = p.add_run(text.strip())
+                if is_header:
+                    run.bold = True
+        self._table_rows.clear()
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         t = tag.lower()
@@ -167,13 +197,42 @@ class _HtmlToDocxParser(HTMLParser):
             return
         if self._skip_depth:
             return
+        if t == "table":
+            self._para = None
+            self._in_table = True
+            self._table_rows = []
+            return
+        if self._in_table:
+            if t == "tr":
+                self._cur_row = []
+            elif t in ("th", "td"):
+                self._cur_cell_buf = []
+                self._cur_cell_header = t == "th"
+            return
+
         if t in ("h1", "h2", "h3", "h4", "h5", "h6"):
             level = min(int(t[1]), 6)
             self._para = self._doc.add_heading("", level=level)
         elif t == "p":
             self._para = self._doc.add_paragraph()
+            if self._in_blockquote:
+                self._para.paragraph_format.left_indent = Inches(0.4)
+        elif t == "ul":
+            self._list_stack.append("ul")
+        elif t == "ol":
+            self._list_stack.append("ol")
         elif t == "li":
-            self._para = self._doc.add_paragraph(style="List Bullet")
+            style = "List Number" if (self._list_stack and self._list_stack[-1] == "ol") else "List Bullet"
+            self._para = self._doc.add_paragraph(style=style)
+        elif t == "blockquote":
+            self._in_blockquote = True
+            self._para = None
+        elif t == "pre":
+            self._in_pre = True
+            self._para = self._doc.add_paragraph()
+            self._para.paragraph_format.left_indent = Inches(0.25)
+        elif t == "code":
+            self._code = True
         elif t == "br":
             p = self._ensure_para()
             p.add_run().add_break()
@@ -191,8 +250,31 @@ class _HtmlToDocxParser(HTMLParser):
             return
         if self._skip_depth:
             return
+        if t == "table":
+            self._flush_table()
+            self._in_table = False
+            return
+        if self._in_table:
+            if t in ("th", "td") and self._cur_cell_buf is not None:
+                self._cur_row.append(("".join(self._cur_cell_buf), self._cur_cell_header))
+                self._cur_cell_buf = None
+            elif t == "tr" and self._cur_row:
+                self._table_rows.append(self._cur_row)
+                self._cur_row = []
+            return
+
         if t in ("h1", "h2", "h3", "h4", "h5", "h6", "p", "li"):
             self._para = None
+        elif t in ("ul", "ol") and self._list_stack:
+            self._list_stack.pop()
+        elif t == "blockquote":
+            self._in_blockquote = False
+            self._para = None
+        elif t == "pre":
+            self._in_pre = False
+            self._para = None
+        elif t == "code":
+            self._code = False
         elif t in ("strong", "b"):
             self._bold = False
         elif t in ("em", "i"):
@@ -203,16 +285,22 @@ class _HtmlToDocxParser(HTMLParser):
     def handle_data(self, data: str) -> None:
         if self._skip_depth or not data:
             return
+        if self._in_table:
+            if self._cur_cell_buf is not None:
+                self._cur_cell_buf.append(data)
+            return
         if not data.strip() and self._para is None:
             return
         p = self._ensure_para()
         run = p.add_run(data)
         if self._bold:
             run.bold = True
-        if self._italic:
+        if self._italic or self._in_blockquote:
             run.italic = True
         if self._underline:
             run.underline = True
+        if self._code or self._in_pre:
+            run.font.name = "Courier New"
 
 
 def _html_to_docx(html_text: str) -> bytes:

@@ -6,11 +6,13 @@ import re
 import zlib
 
 from docx import Document
+from docx.enum.section import WD_ORIENT, WD_SECTION
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.oxml import parse_xml
 from docx.oxml.ns import nsdecls
 from docx.shared import Inches, Pt, RGBColor
 from PIL import Image
+from pypdf import PdfReader
 
 from api.converters import registry
 
@@ -143,3 +145,72 @@ def test_docx_lists_page_breaks_headers_footers_and_inline_images() -> None:
     assert b"/Count 2" in pdf
     # Embedded image XObject should be present
     assert b"/Subtype /Image" in pdf
+
+
+def test_docx_borderless_merged_tables_shading_borders_and_landscape_section() -> None:
+    doc = Document()
+
+    # Section heading with bottom border + ALL CAPS
+    h = doc.add_paragraph()
+    r_h = h.add_run("experience")
+    r_h.bold = True
+    r_h.font.all_caps = True
+    h._p.get_or_add_pPr().append(
+        parse_xml(f'<w:pBdr {nsdecls("w")}><w:bottom w:val="single" w:sz="6" w:color="D97706"/></w:pBdr>')
+    )
+
+    # Shaded callout paragraph
+    callout = doc.add_paragraph("Key summary callout.")
+    callout._p.get_or_add_pPr().append(
+        parse_xml(f'<w:shd {nsdecls("w")} w:val="clear" w:fill="FEF3C7"/>')
+    )
+
+    # Borderless 2x3 table with horizontal & vertical merge
+    tbl = doc.add_table(rows=3, cols=2)
+    tbl._tbl.tblPr.append(
+        parse_xml(
+            f'<w:tblBorders {nsdecls("w")}>'
+            '<w:top w:val="none"/><w:bottom w:val="none"/>'
+            '<w:left w:val="none"/><w:right w:val="none"/>'
+            '<w:insideH w:val="none"/><w:insideV w:val="none"/>'
+            "</w:tblBorders>"
+        )
+    )
+    merged_top = tbl.cell(0, 0).merge(tbl.cell(0, 1))
+    merged_top.text = "Merged Header Span"
+    merged_left = tbl.cell(1, 0).merge(tbl.cell(2, 0))
+    merged_left.text = "Vertical Span"
+    tbl.cell(1, 1).text = "Right Top"
+    tbl.cell(2, 1).text = "Right Bottom"
+
+    # Footer with PAGE / NUMPAGES fields
+    footer_p = doc.sections[0].footer.paragraphs[0]
+    footer_p._p.append(
+        parse_xml(
+            f'<w:fldSimple {nsdecls("w")} w:instr="PAGE"><w:r><w:t>1</w:t></w:r></w:fldSimple>'
+        )
+    )
+
+    # Mid-document landscape section
+    new_sec = doc.add_section(WD_SECTION.NEW_PAGE)
+    new_sec.orientation = WD_ORIENT.LANDSCAPE
+    new_sec.page_width, new_sec.page_height = new_sec.page_height, new_sec.page_width
+    doc.add_paragraph("Landscape page body")
+
+    pdf = registry.convert_one(_save_docx(doc), "docx", "pdf")
+    assert pdf.startswith(b"%PDF-")
+
+    reader = PdfReader(io.BytesIO(pdf))
+    assert len(reader.pages) == 2
+    # Page 1 portrait (height > width), Page 2 landscape (width > height)
+    p1 = reader.pages[0].mediabox
+    p2 = reader.pages[1].mediabox
+    assert float(p1.height) > float(p1.width)
+    assert float(p2.width) > float(p2.height)
+
+    # Verify ALL CAPS text and border/shading colors rendered
+    p1_text = reader.pages[0].extract_text() or ""
+    assert "EXPERIENCE" in p1_text
+    decoded = _decompress_pdf_streams(pdf)
+    assert _has_rgb_color(decoded, 0xD9, 0x77, 0x06)
+    assert _has_rgb_color(decoded, 0xFE, 0xF3, 0xC7)

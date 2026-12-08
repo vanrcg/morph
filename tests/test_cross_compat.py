@@ -167,3 +167,42 @@ def test_pdf_extract_and_scanned_pdf_rejection() -> None:
         registry.convert_one(_make_image_only_pdf(), "pdf", "txt")
     assert exc.value.code == "INVALID_INPUT"
     assert "OCR" in exc.value.message
+
+
+def test_unicode_pdf_and_wide_csv_landscape_and_md_docx_tables() -> None:
+    from pypdf import PdfReader
+
+    # MD -> PDF with Unicode & fenced code uses DejaVu fonts
+    md_pdf = registry.convert_one(
+        "## Café — “Smart Quotes”\n\n```python\nx = 1\n```\n".encode("utf-8"),
+        "md",
+        "pdf",
+    )
+    assert md_pdf.startswith(b"%PDF-")
+    assert b"DejaVuSans" in md_pdf
+    assert b"DejaVuSansMono" in md_pdf
+
+    # Wide CSV (>= 7 cols) -> PDF auto-switches to landscape A4
+    wide_csv = (
+        "c1,c2,c3,c4,c5,c6,c7,c8\n"
+        "a,b,c,d,e,f,g,h\n"
+    ).encode("utf-8")
+    csv_pdf = registry.convert_one(wide_csv, "csv", "pdf")
+    reader = PdfReader(io.BytesIO(csv_pdf))
+    box = reader.pages[0].mediabox
+    assert float(box.width) > float(box.height)
+
+    # MD -> DOCX preserves tables, ordered lists, code, and blockquotes
+    rich_md = (
+        "# Spec\n\n"
+        "> Quoted note\n\n"
+        "1. First step\n"
+        "2. Second step\n\n"
+        "| Key | Val |\n| --- | --- |\n| Engine | `morph` |\n"
+    ).encode("utf-8")
+    docx_bytes = registry.convert_one(rich_md, "md", "docx")
+    doc = Document(io.BytesIO(docx_bytes))
+    assert len(doc.tables) == 1
+    assert doc.tables[0].cell(0, 0).text == "Key"
+    assert doc.tables[0].cell(1, 1).text == "morph"
+    assert any(p.style and "List Number" in p.style.name for p in doc.paragraphs)
