@@ -76,7 +76,7 @@ export function DropChamber({
       </m.div>
       <p className="mt-3.5 text-sm font-normal text-[var(--text-primary)]">
         {dragging
-          ? "Release to load into chamber"
+          ? "Drop files to add"
           : "Drop files here or click to browse"}
       </p>
       <p className="font-mono-tech mt-1.5 text-[11px] tracking-wide text-[var(--text-muted)]">

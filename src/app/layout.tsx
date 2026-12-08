@@ -26,9 +26,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "mOrph — modular file conversion",
+  title: "mOrph — Fast, Private File Converter",
   description:
-    "Precision file-to-file conversion instrument with 5-minute ephemeral retention.",
+    "Convert and optimize files in seconds. No sign-up required, and files are automatically deleted after 5 minutes.",
 };
 
 export default function RootLayout({

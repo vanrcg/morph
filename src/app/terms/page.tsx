@@ -6,24 +6,24 @@ import { LegalShell } from "@/components/legal-shell";
 export const metadata: Metadata = {
   title: "Terms & Conditions — mOrph",
   description:
-    "Terms of use for the mOrph ephemeral file conversion utility operated by vanrcg.",
+    "Terms of use for the mOrph file converter operated by vanrcg.",
 };
 
 export default function TermsPage() {
   return (
     <LegalShell
-      indexLabel="02 / Legal Specification"
+      indexLabel="02 / Legal"
       title="Terms & Conditions"
       updatedAt="2026-12-08"
       active="terms"
     >
       <section className="space-y-2">
         <h2 className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--text-primary)]">
-          1. Service Overview
+          1. About mOrph
         </h2>
         <p>
           <strong className="font-medium text-[var(--text-primary)]">mOrph</strong>{" "}
-          is an anonymous, zero-account file-to-file conversion utility operated by{" "}
+          is a free, no-account file converter operated by{" "}
           <a
             href="https://vanrcg.tech"
             target="_blank"
@@ -32,7 +32,7 @@ export default function TermsPage() {
           >
             vanrcg
           </a>
-          . By uploading or converting files through mOrph, you agree to these
+          . By uploading or converting files with mOrph, you agree to these
           Terms &amp; Conditions and our{" "}
           <Link
             href="/privacy"
@@ -46,87 +46,79 @@ export default function TermsPage() {
 
       <section className="space-y-2">
         <h2 className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--text-primary)]">
-          2. Ephemeral Retention &amp; Backups
+          2. Automatic File Deletion &amp; Backups
         </h2>
         <p>
-          mOrph is not a storage or backup service. Uploaded source files are
-          deleted immediately after conversion finishes (whether it succeeds or
-          fails). Converted output files are retained for a maximum of{" "}
+          mOrph is not a file storage or backup service. Your original uploaded
+          files are deleted right away as soon as conversion finishes (even if a
+          conversion fails). Converted files are kept for{" "}
           <span className="font-mono-tech text-[var(--text-primary)]">
-            5 minutes (05:00)
+            5 minutes
           </span>{" "}
-          and then permanently purged. You are solely responsible for keeping
-          copies of your original files and downloading converted outputs before
-          the link expires.
+          so you can download them, and are permanently deleted afterward.
+          Please keep copies of your original files and save your converted
+          files before the download link expires.
         </p>
       </section>
 
       <section className="space-y-2">
         <h2 className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--text-primary)]">
-          3. Acceptable Use &amp; Limits
+          3. Fair Use &amp; Limits
         </h2>
         <p>
-          To keep the service fast and available for everyone, usage is subject
-          to technical limits (currently 25 MB per file, up to 10 files per
-          batch, and 10 conversions per hour per IP address). You agree not to:
+          To keep the service fast and reliable for everyone, usage is limited
+          to 25 MB per file, up to 10 files at once, and 10 conversions per hour
+          per IP address. You agree not to:
         </p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
-            Upload malware, exploit payloads, or files intended to disrupt or
-            probe the conversion infrastructure.
+            Upload viruses, malware, or files meant to harm or disrupt the
+            service.
           </li>
           <li>
-            Upload unlawful content or material you do not have the legal right
-            to process.
+            Upload illegal content or files you do not have permission to use.
           </li>
           <li>
-            Circumvent rate limits or run automated scraping/bulk pipelines
-            against the public endpoints.
+            Bypass usage limits or run automated bulk scripts against the site.
           </li>
         </ul>
       </section>
 
       <section className="space-y-2">
         <h2 className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--text-primary)]">
-          4. Ownership of Your Files
+          4. Your Files Stay Yours
         </h2>
         <p>
-          You retain full ownership and intellectual property rights to all
-          files you upload and all converted outputs generated from them. You
-          grant mOrph only the temporary technical right to process, convert,
-          and transmit your files back to you.
+          You keep full ownership of every file you upload and every converted
+          file you download. You give mOrph permission only to process your
+          files and send the converted version back to you.
         </p>
       </section>
 
       <section className="space-y-2">
         <h2 className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--text-primary)]">
-          5. Disclaimer &amp; Limitation of Liability
+          5. Disclaimer
         </h2>
         <p>
           mOrph is provided{" "}
           <span className="font-mono-tech text-[var(--text-primary)]">
             &quot;as is&quot;
           </span>{" "}
-          and{" "}
-          <span className="font-mono-tech text-[var(--text-primary)]">
-            &quot;as available&quot;
-          </span>{" "}
-          without warranties of any kind, including conversion accuracy, layout
-          fidelity, or uninterrupted uptime. To the fullest extent permitted by
-          law, vanrcg shall not be liable for any direct, indirect, incidental,
-          or consequential damages resulting from use of the service or loss of
-          data.
+          without guarantees of perfect formatting, uninterrupted availability,
+          or fitness for a specific purpose. To the fullest extent allowed by
+          law, vanrcg is not liable for any loss of data or damages resulting
+          from using the service.
         </p>
       </section>
 
       <section className="space-y-2">
         <h2 className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--text-primary)]">
-          6. Changes &amp; Contact
+          6. Updates &amp; Contact
         </h2>
         <p>
-          These terms may be updated as mOrph evolves; continued use constitutes
-          acceptance of the current version. Questions or takedown inquiries can
-          be directed through{" "}
+          We may update these terms as mOrph improves; continuing to use the
+          site means you accept the latest version. For questions or takedown
+          requests, reach out via{" "}
           <a
             href="https://vanrcg.tech"
             target="_blank"

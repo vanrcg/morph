@@ -6,9 +6,9 @@ import { ArrowRightIcon, CloseIcon, FileIcon } from "@/components/icons";
 import type { CompressionPreset, QueuedFile } from "@/lib/types";
 
 const PRESETS: Array<{ id: CompressionPreset; label: string }> = [
-  { id: "lossless", label: "Lossless" },
+  { id: "lossless", label: "Best quality" },
   { id: "balanced", label: "Balanced" },
-  { id: "maximum", label: "Maximum" },
+  { id: "maximum", label: "Smallest file" },
 ];
 
 interface FileQueueProps {
@@ -17,12 +17,10 @@ interface FileQueueProps {
   commonTargets: string[];
   targetExt: string;
   preset: CompressionPreset;
-  maxSizeKb: string;
   supportsCompression: boolean;
   busy: boolean;
   onSelectTarget: (ext: string) => void;
   onSelectPreset: (preset: CompressionPreset) => void;
-  onChangeMaxSizeKb: (value: string) => void;
   onRemove: (id: string) => void;
   onClear: () => void;
   onConvert: () => void;
@@ -40,12 +38,10 @@ export function FileQueue({
   commonTargets,
   targetExt,
   preset,
-  maxSizeKb,
   supportsCompression,
   busy,
   onSelectTarget,
   onSelectPreset,
-  onChangeMaxSizeKb,
   onRemove,
   onClear,
   onConvert,
@@ -66,7 +62,7 @@ export function FileQueue({
     >
       <div className="flex items-center justify-between">
         <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
-          02 / Queue · {queue.length}/{maxBatchFiles}
+          02 / Files · {queue.length}/{maxBatchFiles}
         </span>
         {!busy && (
           <button
@@ -135,7 +131,7 @@ export function FileQueue({
         <div className="flex flex-wrap items-center justify-between gap-3 border border-[var(--border-grid)] bg-[var(--surface-recessed)] px-3.5 py-2.5">
           <div className="flex flex-wrap items-center gap-2.5">
             <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
-              Compression
+              Quality
             </span>
             <div className="flex items-center border border-[var(--border-grid)] bg-[var(--surface-tile)]">
               {PRESETS.map((p) => {
@@ -158,33 +154,18 @@ export function FileQueue({
               })}
             </div>
           </div>
-
-          <label className="font-mono-tech flex items-center gap-2 text-[10px] uppercase tracking-[0.14em] text-[var(--text-muted)]">
-            <span>Max KB</span>
-            <input
-              type="number"
-              min={1}
-              max={25600}
-              inputMode="numeric"
-              disabled={busy}
-              value={maxSizeKb}
-              onChange={(e) => onChangeMaxSizeKb(e.target.value)}
-              placeholder="auto"
-              className="w-20 border border-[var(--border-grid)] bg-[var(--surface-tile)] px-2 py-1 text-right text-[11px] tabular-nums text-[var(--text-primary)] outline-none transition-colors placeholder:text-[var(--text-muted)] focus:border-[var(--accent)]"
-            />
-          </label>
         </div>
       )}
 
       <div className="flex flex-col justify-between gap-4 pt-1 sm:flex-row sm:items-center">
         <div className="flex flex-wrap items-center gap-3">
           <span className="font-mono-tech text-[10px] uppercase tracking-[0.18em] text-[var(--text-muted)]">
-            Output
+            Convert to
           </span>
           <ArrowRightIcon className="h-3 w-3 text-[var(--text-muted)]" />
           {commonTargets.length === 0 ? (
             <span className="font-mono-tech text-xs text-[var(--danger)]">
-              No common target format for this mix
+              These files don&apos;t share a common output format
             </span>
           ) : (
             <div className="flex items-center gap-1">

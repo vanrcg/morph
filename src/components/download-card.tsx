@@ -67,7 +67,9 @@ export function DownloadCard({ result, onReset }: DownloadCardProps) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <p className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[var(--accent)]">
-            {isExpired ? "03 / Expired · Purged" : "03 / Ready · Source Purged"}
+            {isExpired
+              ? "03 / Link expired · File deleted"
+              : "03 / Ready to download"}
           </p>
           <p className="mt-1 text-sm font-medium text-[var(--text-primary)]">
             {result.filename}
@@ -79,7 +81,7 @@ export function DownloadCard({ result, onReset }: DownloadCardProps) {
                 {formatBytes(result.inputBytes)} →{" "}
                 {formatBytes(result.outputBytes)} ·{" "}
                 {result.outputBytes === result.inputBytes ? (
-                  <span>already optimal</span>
+                  <span>Already smallest size</span>
                 ) : result.outputBytes < result.inputBytes ? (
                   <span className="text-[var(--accent)]">
                     -
@@ -106,7 +108,7 @@ export function DownloadCard({ result, onReset }: DownloadCardProps) {
         </div>
         <div className="text-right">
           <p className="font-mono-tech text-[10px] uppercase tracking-wider text-[var(--text-muted)]">
-            Link TTL
+            Expires in
           </p>
           <p
             className={`font-mono-tech text-lg font-medium tabular-nums ${
@@ -170,7 +172,7 @@ export function DownloadCard({ result, onReset }: DownloadCardProps) {
           onClick={onReset}
           className="font-mono-tech ml-auto text-xs text-[var(--text-muted)] underline-offset-4 hover:text-[var(--text-primary)] hover:underline"
         >
-          New job
+          Convert more
         </button>
       </div>
     </m.section>

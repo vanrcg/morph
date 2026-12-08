@@ -37,7 +37,7 @@ export function LegalShell({
               href="/"
               className="font-mono-tech text-[11px] text-[var(--text-muted)] transition-colors hover:text-[var(--text-primary)]"
             >
-              ← Workbench
+              ← Back to converter
             </Link>
           </div>
 
@@ -94,7 +94,7 @@ export function LegalShell({
         </main>
 
         <footer className="font-mono-tech mt-5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[var(--text-muted)]">
-          <span>Zero-auth · Source purged immediately · Output TTL 05:00</span>
+          <span>No sign-up · Originals deleted right away · Downloads expire in 5 min</span>
           <div className="flex items-center gap-3">
             <Link
               href="/terms"

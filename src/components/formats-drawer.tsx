@@ -47,7 +47,7 @@ export function FormatsDrawer({ open, onClose, formats }: FormatsDrawerProps) {
             <div className="flex items-center justify-between border-b border-[var(--border-grid)] px-6 py-4">
               <div>
                 <p className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)]">
-                  Registry Matrix
+                  All Formats
                 </p>
                 <h2 className="font-heading mt-0.5 text-base font-light text-[var(--text-primary)]">
                   Supported Conversions
@@ -66,7 +66,7 @@ export function FormatsDrawer({ open, onClose, formats }: FormatsDrawerProps) {
             <div className="flex-1 overflow-y-auto px-6 py-4">
               {!formats ? (
                 <p className="font-mono-tech text-xs text-[var(--text-muted)]">
-                  Loading converter registry...
+                  Loading supported formats...
                 </p>
               ) : (
                 <div className="divide-y divide-[var(--border-grid)]">
@@ -97,11 +97,13 @@ export function FormatsDrawer({ open, onClose, formats }: FormatsDrawerProps) {
 
             <div className="font-mono-tech border-t border-[var(--border-grid)] px-6 py-4 text-[11px] leading-relaxed text-[var(--text-muted)]">
               <p>
-                Limits: {formats?.limits.maxFileSizeMb ?? 25} MB/file ·{" "}
-                {formats?.limits.maxBatchFiles ?? 10} files/batch · 10 jobs/hr
+                Up to {formats?.limits.maxFileSizeMb ?? 25} MB per file ·{" "}
+                {formats?.limits.maxBatchFiles ?? 10} files at once · 10
+                conversions/hr
               </p>
               <p className="mt-1">
-                Retention: source purged immediately · output expires in 05:00.
+                Originals are deleted right away. Downloads expire after 5
+                minutes.
               </p>
             </div>
           </m.aside>

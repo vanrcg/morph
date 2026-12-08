@@ -20,7 +20,6 @@ export function useWorkbench() {
   const [queue, setQueue] = useState<QueuedFile[]>([]);
   const [targetExt, setTargetExt] = useState<string>("pdf");
   const [preset, setPreset] = useState<CompressionPreset>("balanced");
-  const [maxSizeKb, setMaxSizeKb] = useState<string>("");
   const [busy, setBusy] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [result, setResult] = useState<ConvertResponse | null>(null);
@@ -38,7 +37,9 @@ export function useWorkbench() {
       .catch((err: unknown) => {
         if (active) {
           setRegistryError(
-            err instanceof Error ? err.message : "Converter API unreachable",
+            err instanceof Error
+              ? err.message
+              : "Couldn't reach the converter service",
           );
         }
       });
@@ -120,7 +121,7 @@ export function useWorkbench() {
       setQueue((prev) => {
         const combined = [...prev, ...accepted];
         if (combined.length > maxFiles) {
-          rejected.push(`batch capped at ${maxFiles} files`);
+          rejected.push(`up to ${maxFiles} files at once`);
           return combined.slice(0, maxFiles);
         }
         return combined;
@@ -180,7 +181,8 @@ export function useWorkbench() {
         };
         if (!presignRes.ok || !presignData.uploadUrl || !presignData.key) {
           throw new Error(
-            presignData.error || `Upload presign failed for ${item.file.name}`,
+            presignData.error ||
+              `Couldn't upload ${item.file.name}. Please try again.`,
           );
         }
 
@@ -191,7 +193,7 @@ export function useWorkbench() {
         });
         if (!putRes.ok) {
           throw new Error(
-            `R2 upload failed for ${item.file.name} (HTTP ${putRes.status})`,
+            `Couldn't upload ${item.file.name}. Please try again.`,
           );
         }
         uploadedFiles.push({ key: presignData.key, filename: item.file.name });
@@ -199,15 +201,7 @@ export function useWorkbench() {
 
       setQueue((prev) => prev.map((q) => ({ ...q, status: "converting" })));
 
-      const parsedMaxKb = Number(maxSizeKb);
-      const options = supportsCompression
-        ? {
-            preset,
-            ...(Number.isFinite(parsedMaxKb) && parsedMaxKb > 0
-              ? { maxSizeKb: parsedMaxKb }
-              : {}),
-          }
-        : undefined;
+      const options = supportsCompression ? { preset } : undefined;
 
       const res = await fetch("/api/py/convert", {
         method: "POST",
@@ -242,8 +236,6 @@ export function useWorkbench() {
     setTargetExt,
     preset,
     setPreset,
-    maxSizeKb,
-    setMaxSizeKb,
     supportsCompression,
     commonTargets,
     acceptAttr,

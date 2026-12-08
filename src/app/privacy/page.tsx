@@ -5,20 +5,20 @@ import { LegalShell } from "@/components/legal-shell";
 export const metadata: Metadata = {
   title: "Privacy Policy — mOrph",
   description:
-    "How mOrph handles ephemeral file uploads, 5-minute TTL deletion, and transient rate-limiting data.",
+    "How mOrph handles your uploaded files, 5-minute automatic deletion, and basic abuse protection.",
 };
 
 export default function PrivacyPage() {
   return (
     <LegalShell
-      indexLabel="03 / Privacy Specification"
+      indexLabel="03 / Privacy"
       title="Privacy Policy"
       updatedAt="2026-12-08"
       active="privacy"
     >
       <section className="space-y-2">
         <h2 className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--text-primary)]">
-          1. Privacy-First, Zero-Account Design
+          1. No Accounts, No Tracking
         </h2>
         <p>
           <strong className="font-medium text-[var(--text-primary)]">mOrph</strong>{" "}
@@ -31,112 +31,96 @@ export default function PrivacyPage() {
           >
             vanrcg
           </a>
-          ) requires no registration, login, email address, or personal profile.
-          We do not run third-party advertising trackers, behavioral analytics,
-          or cross-site cookies.
+          ) works without sign-up, logins, or email addresses. We do not use ad
+          trackers, analytics scripts, or tracking cookies.
         </p>
       </section>
 
       <section className="space-y-2">
         <h2 className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--text-primary)]">
-          2. How Your Files Are Handled
+          2. What Happens to Your Files
         </h2>
         <ul className="list-disc space-y-1.5 pl-5">
           <li>
             <strong className="font-medium text-[var(--text-primary)]">
-              Direct private upload:
+              Private transfer:
             </strong>{" "}
-            Files upload directly from your browser to a private Cloudflare R2
-            bucket using a short-lived presigned URL.
+            Your files upload directly to private temporary storage solely for
+            conversion.
           </li>
           <li>
             <strong className="font-medium text-[var(--text-primary)]">
-              Immediate source purge:
+              Originals deleted right away:
             </strong>{" "}
-            Once the conversion finishes (or errors), the uploaded source object
-            is deleted immediately inside a{" "}
-            <code className="font-mono-tech text-xs text-[var(--text-primary)]">
-              finally
-            </code>{" "}
-            cleanup block.
+            As soon as conversion completes (or if an error occurs), your
+            original file is deleted immediately.
           </li>
           <li>
             <strong className="font-medium text-[var(--text-primary)]">
-              5-minute output TTL:
+              5-minute download window:
             </strong>{" "}
-            Converted outputs are accessible only via an HMAC-signed download
-            token valid for 5 minutes. Deletion is enforced by a scheduled
-            Upstash QStash cleanup webhook at{" "}
-            <span className="font-mono-tech text-[var(--text-primary)]">
-              t+5m
-            </span>
-            , lazy deletion on expired download requests, and an automated
-            bucket lifecycle rule as a final safety net.
+            Your converted file is accessible only through your private download
+            link for 5 minutes. After 5 minutes, the link stops working and the
+            file is automatically deleted.
           </li>
           <li>
             <strong className="font-medium text-[var(--text-primary)]">
-              No inspection or training:
+              Never read or used for AI:
             </strong>{" "}
-            Your file contents are never read by humans, indexed, sold, or used
-            to train AI/ML models.
+            Your files are never viewed by humans, shared, sold, or used to
+            train AI models.
           </li>
         </ul>
       </section>
 
       <section className="space-y-2">
         <h2 className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--text-primary)]">
-          3. Transient Technical Data
+          3. Minimal Technical Information
         </h2>
         <ul className="list-disc space-y-1.5 pl-5">
           <li>
             <strong className="font-medium text-[var(--text-primary)]">
-              IP rate limiting:
+              Abuse protection:
             </strong>{" "}
-            Your IP address is processed transiently in an hourly counter
-            (stored in Upstash Redis with a 1-hour TTL or volatile serverless
-            memory) solely to enforce abuse limits (10 conversions/hour/IP).
+            Your IP address is temporarily counted for 1 hour to enforce the
+            hourly conversion limit (10 conversions/hour), then automatically
+            expires.
           </li>
           <li>
             <strong className="font-medium text-[var(--text-primary)]">
-              Local browser storage:
+              Theme preference:
             </strong>{" "}
-            We store a single local preference key (
-            <code className="font-mono-tech text-xs text-[var(--text-primary)]">
-              morph-theme
-            </code>
-            ) in{" "}
-            <code className="font-mono-tech text-xs text-[var(--text-primary)]">
-              localStorage
-            </code>{" "}
-            to remember your light/dark theme choice. No cookies are set.
+            Your browser saves your light/dark theme choice locally on your
+            device. No cookies are set.
           </li>
         </ul>
       </section>
 
       <section className="space-y-2">
         <h2 className="font-mono-tech text-xs uppercase tracking-[0.16em] text-[var(--text-primary)]">
-          4. Infrastructure Sub-Processors
+          4. Service Providers
         </h2>
-        <p>mOrph relies on the following providers strictly to operate:</p>
+        <p>mOrph uses the following infrastructure providers to run:</p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
             <strong className="font-medium text-[var(--text-primary)]">
               Vercel
             </strong>{" "}
-            — web hosting and serverless conversion compute.
+            — website hosting and file conversion servers.
           </li>
           <li>
             <strong className="font-medium text-[var(--text-primary)]">
-              Cloudflare R2
+              Cloudflare
             </strong>{" "}
-            — private, ephemeral object transfer and 5-minute output storage.
+            — private temporary file storage during conversion and the 5-minute
+            download window.
           </li>
           <li>
             <strong className="font-medium text-[var(--text-primary)]">
               Upstash
             </strong>{" "}
-            — transient hourly rate limiting (Redis) and t+5m deletion
-            scheduling (QStash).
+            — temporary hourly rate limiting and scheduled 5-minute file
+            deletion.
           </li>
         </ul>
       </section>
@@ -146,7 +130,7 @@ export default function PrivacyPage() {
           5. Contact
         </h2>
         <p>
-          For privacy questions or concerns, reach out via{" "}
+          Questions about privacy? Reach out via{" "}
           <a
             href="https://vanrcg.tech"
             target="_blank"

@@ -56,10 +56,10 @@ export function Workbench() {
             </span>
             <span className="font-mono-tech hidden text-[11px] text-[var(--text-muted)] sm:inline">
               {wb.registryError
-                ? "offline"
+                ? "Offline"
                 : wb.formats
-                  ? `${wb.formats.converters.length} engines online`
-                  : "initializing"}
+                  ? `${wb.formats.converters.length} tools ready`
+                  : "Connecting..."}
             </span>
           </div>
 
@@ -87,10 +87,10 @@ export function Workbench() {
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
               <p className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)]">
-                01 / Precision Conversion Instrument
+                01 / File Converter
               </p>
               <h1 className="font-heading mt-1.5 text-xl font-light tracking-tight text-[var(--text-primary)] sm:text-2xl">
-                Drop files. Pick target. Gone in 5 minutes.
+                Drop your files. Pick a format. Deleted in 5 minutes.
               </h1>
             </div>
             <p className="font-mono-tech text-[11px] tabular-nums text-[var(--text-muted)]">
@@ -141,7 +141,7 @@ export function Workbench() {
                 transition={{ duration: 0.2 }}
                 className="font-mono-tech mt-4 border-l-2 border-[var(--danger)] bg-[var(--danger-soft)] px-4 py-2.5 text-xs text-[var(--danger)]"
               >
-                {wb.errorMsg || `Registry error: ${wb.registryError}`}
+                {wb.errorMsg || `Couldn't connect: ${wb.registryError}`}
               </m.div>
             )}
           </AnimatePresence>
@@ -153,12 +153,10 @@ export function Workbench() {
               commonTargets={wb.commonTargets}
               targetExt={wb.targetExt}
               preset={wb.preset}
-              maxSizeKb={wb.maxSizeKb}
               supportsCompression={wb.supportsCompression}
               busy={wb.busy}
               onSelectTarget={wb.setTargetExt}
               onSelectPreset={wb.setPreset}
-              onChangeMaxSizeKb={wb.setMaxSizeKb}
               onRemove={wb.removeFile}
               onClear={handleReset}
               onConvert={wb.handleConvert}
@@ -173,7 +171,7 @@ export function Workbench() {
         </m.main>
 
         <footer className="font-mono-tech mt-5 flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-[var(--text-muted)]">
-          <span>Zero-auth · Source purged immediately · Output TTL 05:00</span>
+          <span>No sign-up · Originals deleted right away · Downloads expire in 5 min</span>
           <div className="flex items-center gap-3">
             <Link
               href="/terms"

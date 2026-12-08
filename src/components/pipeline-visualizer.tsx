@@ -20,7 +20,7 @@ export function PipelineVisualizer({
   const uniqueSources = Array.from(new Set(queue.map((q) => q.ext)));
   const sourceLabel =
     uniqueSources.length === 0
-      ? "INPUT"
+      ? "NO FILE"
       : uniqueSources.length === 1
         ? `.${uniqueSources[0].toUpperCase()}`
         : `${queue.length} FILES`;
@@ -33,12 +33,12 @@ export function PipelineVisualizer({
   const phaseText = busy
     ? queue.some((q) => q.status === "uploading")
       ? "UPLOADING"
-      : "TRANSFORMING"
+      : "CONVERTING"
     : hasResult
-      ? "PURGED · READY"
+      ? "DONE"
       : queue.length > 0
-        ? "ARMED"
-        : "STANDBY";
+        ? "READY"
+        : "WAITING";
 
   return (
     <div
@@ -47,7 +47,7 @@ export function PipelineVisualizer({
     >
       <div className="min-w-[68px]">
         <p className="font-mono-tech text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
-          Source
+          From
         </p>
         <m.p
           key={sourceLabel}
@@ -130,7 +130,7 @@ export function PipelineVisualizer({
 
       <div className="min-w-[68px] text-right">
         <p className="font-mono-tech text-[10px] uppercase tracking-widest text-[var(--text-muted)]">
-          Target
+          To
         </p>
         <m.p
           key={targetLabel}
