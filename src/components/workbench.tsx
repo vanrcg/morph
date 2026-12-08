@@ -58,7 +58,7 @@ export function Workbench() {
               {wb.registryError
                 ? "Offline"
                 : wb.formats
-                  ? `${wb.formats.converters.length} tools ready`
+                  ? "Image → PDF"
                   : "Connecting..."}
             </span>
           </div>
@@ -87,10 +87,10 @@ export function Workbench() {
           <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
             <div>
               <p className="font-mono-tech text-[10px] uppercase tracking-[0.2em] text-[var(--text-muted)]">
-                01 / File Converter
+                01 / Image to PDF
               </p>
               <h1 className="font-heading mt-1.5 text-xl font-light tracking-tight text-[var(--text-primary)] sm:text-2xl">
-                Drop your files. Pick a format. Deleted in 5 minutes.
+                Drop images. Get a crisp PDF. Deleted in 5 minutes.
               </h1>
             </div>
             <p className="font-mono-tech text-[11px] tabular-nums text-[var(--text-muted)]">

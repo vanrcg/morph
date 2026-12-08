@@ -26,9 +26,9 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "mOrph — Fast, Private File Converter",
+  title: "mOrph — Image to PDF Converter",
   description:
-    "Convert and optimize files in seconds. No sign-up required, and files are automatically deleted after 5 minutes.",
+    "Drop images and get a crisp PDF in seconds. No sign-up required, and files are automatically deleted after 5 minutes.",
 };
 
 export default function RootLayout({
